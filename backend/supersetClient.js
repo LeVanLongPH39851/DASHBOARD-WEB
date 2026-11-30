@@ -1,19 +1,8 @@
-const cheerio = require('cheerio');
 const PQueue = require('p-queue').default;
 
 class SupersetClient {
-  constructor(baseUrl, username, password) {
+  constructor(baseUrl = process.env.SUPERSET_URL || 'https://ratings.vtv.vn') {
     this.baseUrl = baseUrl;
-    this.username = username;
-    this.password = password;
-
-    this.cachedCredentials = {
-      csrfToken: null,
-      sessionCookie: null,
-      expiresAt: null
-    };
-
-    this.authPromise = null;
 
     // Map<user_id, Set<AbortController>> để track và kill request theo user
     this.userControllers = new Map();
@@ -72,135 +61,21 @@ class SupersetClient {
     return count;
   }
 
-  async getAuthCredentials() {
-    const now = Date.now();
-
-    if (
-      this.cachedCredentials.csrfToken &&
-      this.cachedCredentials.sessionCookie &&
-      this.cachedCredentials.expiresAt &&
-      now < this.cachedCredentials.expiresAt
-    ) {
-      console.log('✓ Sử dụng credentials từ cache');
-      return {
-        csrfToken: this.cachedCredentials.csrfToken,
-        sessionCookie: this.cachedCredentials.sessionCookie
-      };
-    }
-
-    if (this.authPromise) {
-      console.log('⏳ Đang đợi credentials được fetch...');
-      return this.authPromise;
-    }
-
-    this.authPromise = this._fetchCredentials()
-      .then(credentials => {
-        this.authPromise = null;
-        return credentials;
-      })
-      .catch(error => {
-        this.authPromise = null;
-        throw error;
-      });
-
-    return this.authPromise;
-  }
-
-  async _fetchCredentials() {
-    console.log('→ Đang lấy credentials mới...');
-    const now = Date.now();
-
+  async _doPost(url, payload, sessionCookie = null, retryCount = 0, signal = null) {
     try {
-      const loginPageResponse = await fetch(`${this.baseUrl}/login/`, {
-        method: 'GET',
-        redirect: 'follow'
-      });
-
-      const loginPageHtml = await loginPageResponse.text();
-      const cookiesFromGet = loginPageResponse.headers.getSetCookie();
-      const $ = cheerio.load(loginPageHtml);
-      const csrfToken = $('input#csrf_token').val();
-
-      if (!csrfToken) {
-        throw new Error('Không tìm thấy CSRF token');
-      }
-
-      let sessionCookie = '';
-      if (cookiesFromGet && cookiesFromGet.length > 0) {
-        sessionCookie = cookiesFromGet.map(c => c.split(';')[0]).join('; ');
-      }
-
-      const loginData = new URLSearchParams({
-        username: this.username,
-        password: this.password,
-        csrf_token: csrfToken
-      });
-
-      const loginResponse = await fetch(`${this.baseUrl}/login/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Cookie': sessionCookie
-        },
-        body: loginData.toString(),
-        redirect: 'manual'
-      });
-
-      const cookiesFromPost = loginResponse.headers.getSetCookie();
-      if (cookiesFromPost && cookiesFromPost.length > 0) {
-        sessionCookie = cookiesFromPost.map(c => c.split(';')[0]).join('; ');
-      }
-
-      const csrfResponse = await fetch(`${this.baseUrl}/api/v1/security/csrf_token/`, {
-        method: 'GET',
-        headers: {
-          'Cookie': sessionCookie
-        }
-      });
-
-      if (!csrfResponse.ok) {
-        const text = await csrfResponse.text();
-        throw new Error(`Không lấy được API CSRF token: ${csrfResponse.status} - ${text}`);
-      }
-
-      const csrfData = await csrfResponse.json();
-      const finalCsrfToken = csrfData.result;
-
-      if (!finalCsrfToken) {
-        throw new Error('API không trả về CSRF token hợp lệ');
-      }
-
-      this.cachedCredentials = {
-        csrfToken: finalCsrfToken,
-        sessionCookie,
-        expiresAt: now + (6 * 24 * 60 * 60 * 1000)
+      const headers = {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        referer: `${this.baseUrl}/superset/dashboard/`
       };
 
-      console.log('✓ Đã lấy credentials mới thành công');
-
-      return {
-        csrfToken: finalCsrfToken,
-        sessionCookie
-      };
-    } catch (error) {
-      console.error('Lỗi khi lấy credentials:', error);
-      throw error;
-    }
-  }
-
-  async _doPost(url, payload, retryCount = 0, signal = null) {
-    try {
-      const { csrfToken, sessionCookie } = await this.getAuthCredentials();
+      if (sessionCookie) {
+        headers.cookie = sessionCookie;
+      }
 
       const fetchOptions = {
         method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'content-type': 'application/json',
-          'x-csrftoken': csrfToken,
-          cookie: sessionCookie,
-          referer: `${this.baseUrl}/superset/dashboard/`
-        },
+        headers,
         body: JSON.stringify(payload)
       };
       if (signal) fetchOptions.signal = signal;
@@ -210,29 +85,10 @@ class SupersetClient {
       if (!res.ok) {
         const text = await res.text();
 
-        const isAuthOrCsrfError =
-          res.status === 401 ||
-          res.status === 403 ||
-          text.toLowerCase().includes('csrf') ||
-          text.includes('401') ||
-          text.includes('403') ||
-          res.headers.get('content-type')?.includes('text/html');
-
-        if (isAuthOrCsrfError && retryCount < 2) {
-          console.log('⚠ Token hết hạn hoặc lỗi xác thực (401/403/CSRF), làm mới...');
-          this.cachedCredentials = {
-            csrfToken: null,
-            sessionCookie: null,
-            expiresAt: null
-          };
-          await new Promise(resolve => setTimeout(resolve, 500));
-          return this._doPost(url, payload, retryCount + 1, signal);
-        }
-
         if (res.status === 429 && retryCount < 3) {
           console.log('⚠ Rate limit, chờ 2s...');
           await new Promise(resolve => setTimeout(resolve, 2000));
-          return this._doPost(url, payload, retryCount + 1, signal);
+          return this._doPost(url, payload, sessionCookie, retryCount + 1, signal);
         }
 
         throw new Error(`API Error: ${res.status} - ${text}`);
@@ -249,17 +105,19 @@ class SupersetClient {
     }
   }
 
-  async _doGet(url, retryCount = 0, signal = null) {
+  async _doGet(url, sessionCookie = null, retryCount = 0, signal = null) {
     try {
-      const { csrfToken, sessionCookie } = await this.getAuthCredentials();
+      const headers = {
+        accept: 'application/json'
+      };
+
+      if (sessionCookie) {
+        headers.cookie = sessionCookie;
+      }
 
       const fetchOptions = {
         method: 'GET',
-        headers: {
-          accept: 'application/json',
-          'x-csrftoken': csrfToken,
-          cookie: sessionCookie
-        }
+        headers
       };
       if (signal) fetchOptions.signal = signal;
 
@@ -268,29 +126,10 @@ class SupersetClient {
       if (!res.ok) {
         const text = await res.text();
 
-        const isAuthOrCsrfError =
-          res.status === 401 ||
-          res.status === 403 ||
-          text.toLowerCase().includes('csrf') ||
-          text.includes('401') ||
-          text.includes('403') ||
-          res.headers.get('content-type')?.includes('text/html');
-
-        if (isAuthOrCsrfError && retryCount < 2) {
-          console.log('⚠ Token GET hết hạn hoặc lỗi xác thực (401/403/CSRF), làm mới...');
-          this.cachedCredentials = {
-            csrfToken: null,
-            sessionCookie: null,
-            expiresAt: null
-          };
-          await new Promise(resolve => setTimeout(resolve, 500));
-          return this._doGet(url, retryCount + 1, signal);
-        }
-
         if (res.status === 429 && retryCount < 3) {
           console.log('⚠ Rate limit GET, chờ 2s...');
           await new Promise(resolve => setTimeout(resolve, 2000));
-          return this._doGet(url, retryCount + 1, signal);
+          return this._doGet(url, sessionCookie, retryCount + 1, signal);
         }
 
         throw new Error(`API Error: ${res.status} - ${text}`);
@@ -307,7 +146,7 @@ class SupersetClient {
     }
   }
 
-  async post(url, payload = {}, user_id = null) {
+  async post(url, payload = {}, user_id = null, sessionCookie = null) {
     const isHeavy = payload['form_data']?.heavy === true;
     const controller = this._createController(user_id);
     const { signal } = controller;
@@ -318,7 +157,7 @@ class SupersetClient {
       return this.heavyQueue.add(async () => {
         console.log(`🐘 Heavy queue: start | waiting=${this.heavyQueue.size} running=${this.heavyQueue.pending}`);
         try {
-          const result = await this._doPost(url, payload, 0, signal);
+          const result = await this._doPost(url, payload, sessionCookie, 0, signal);
           console.log(`🐘 Heavy queue: done  | waiting=${this.heavyQueue.size} running=${this.heavyQueue.pending}`);
           return result;
         } finally {
@@ -330,7 +169,7 @@ class SupersetClient {
     return this.normalQueue.add(async () => {
       console.log(`⚡ Normal queue: start | waiting=${this.normalQueue.size} running=${this.normalQueue.pending}`);
       try {
-        const result = await this._doPost(url, payload, 0, signal);
+        const result = await this._doPost(url, payload, sessionCookie, 0, signal);
         console.log(`⚡ Normal queue: done  | waiting=${this.normalQueue.size} running=${this.normalQueue.pending}`);
         return result;
       } finally {
@@ -339,7 +178,7 @@ class SupersetClient {
     }, { signal });
   }
 
-  async get(url, options = {}, user_id = null) {
+  async get(url, options = {}, user_id = null, sessionCookie = null) {
     const isHeavy = options['form_data']?.heavy === true;
     const controller = this._createController(user_id);
     const { signal } = controller;
@@ -350,7 +189,7 @@ class SupersetClient {
       return this.heavyQueue.add(async () => {
         console.log(`🐘 Heavy GET: start | waiting=${this.heavyQueue.size} running=${this.heavyQueue.pending}`);
         try {
-          const result = await this._doGet(url, 0, signal);
+          const result = await this._doGet(url, sessionCookie, 0, signal);
           console.log(`🐘 Heavy GET: done  | waiting=${this.heavyQueue.size} running=${this.heavyQueue.pending}`);
           return result;
         } finally {
@@ -362,7 +201,7 @@ class SupersetClient {
     return this.normalQueue.add(async () => {
       console.log(`⚡ Normal GET: start | waiting=${this.normalQueue.size} running=${this.normalQueue.pending}`);
       try {
-        const result = await this._doGet(url, 0, signal);
+        const result = await this._doGet(url, sessionCookie, 0, signal);
         console.log(`⚡ Normal GET: done  | waiting=${this.normalQueue.size} running=${this.normalQueue.pending}`);
         return result;
       } finally {
@@ -389,16 +228,6 @@ class SupersetClient {
       this.normalQueue.onIdle(),
       this.heavyQueue.onIdle()
     ]);
-  }
-
-  clearCache() {
-    this.cachedCredentials = {
-      csrfToken: null,
-      sessionCookie: null,
-      expiresAt: null
-    };
-    this.authPromise = null;
-    console.log('✓ Đã xóa cache credentials');
   }
 
   async clearQueues() {

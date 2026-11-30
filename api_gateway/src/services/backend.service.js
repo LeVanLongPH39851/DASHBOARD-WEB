@@ -376,7 +376,64 @@ async function createAuditLog(payload) {
   }
 }
 
+const PROXY_BACKEND_TIMEOUT =
+  parseInt(process.env.PROXY_BACKEND_TIMEOUT || process.env.VITE_API_TIMEOUT) ||
+  300000;
+
+/**
+ * Forward trực tiếp request từ Frontend sang Backend (không retry, timeout giống axiosClient frontend)
+ */
+async function forwardToBackend({
+  method = "POST",
+  path,
+  params,
+  data,
+  headers = {},
+  timeout = PROXY_BACKEND_TIMEOUT,
+}) {
+  const service = services.backend;
+  const upperMethod = method.toUpperCase();
+
+  // Lấy instance healthy, nếu chưa có (mới khởi động) thì fallback về instance đầu tiên
+  let instance = getNextInstance(service, []);
+  if (!instance && service.instances.length > 0) {
+    instance = service.instances[0];
+  }
+
+  if (!instance) {
+    throw createGatewayError(503, `${service.name} service unavailable`);
+  }
+
+  const targetUrl = new URL(path, instance.url).toString();
+
+  const forwardHeaders = {
+    "content-type": headers["content-type"] || "application/json",
+    accept: headers.accept || "application/json",
+    "x-internal-api-key": process.env.API_GATEWAY_INTERNAL_KEY,
+  };
+
+  if (headers.cookie) {
+    forwardHeaders.cookie = headers.cookie;
+  }
+
+  const response = await axios({
+    method: upperMethod,
+    url: targetUrl,
+    params,
+    data,
+    timeout,
+    headers: forwardHeaders,
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    data: response.data,
+  };
+}
+
 module.exports = {
+  forwardToBackend,
   requestBackend,
   sendOtp,
   resendOtp,

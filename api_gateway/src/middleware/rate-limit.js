@@ -1,6 +1,20 @@
 const rateLimit = require("express-rate-limit");
 
-// Rate Limit toàn bộ API
+const DIRECT_BACKEND_PATHS = [
+  "/api/superset",
+  "/api/doris/processlist",
+  "/api/kill-user",
+  "/api/v2/query",
+];
+
+function isDirectBackendRoute(req) {
+  const url = (req.originalUrl || req.url || "").split("?")[0];
+  return DIRECT_BACKEND_PATHS.some(
+    (p) => url === p || url.startsWith(`${p}/`),
+  );
+}
+
+// Rate Limit toàn bộ API (bỏ qua các route forward trực tiếp tới backend)
 const globalRateLimit = rateLimit({
   windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 60000),
 
@@ -9,6 +23,8 @@ const globalRateLimit = rateLimit({
   standardHeaders: true,
 
   legacyHeaders: false,
+
+  skip: (req) => isDirectBackendRoute(req),
 
   message: {
     status: 429,
@@ -37,4 +53,6 @@ const loginRateLimit = rateLimit({
 module.exports = {
   globalRateLimit,
   loginRateLimit,
+  isDirectBackendRoute,
+  DIRECT_BACKEND_PATHS,
 };

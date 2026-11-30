@@ -11,6 +11,7 @@ const {
   HIGH_ADMIN_ROLES,
 } = require("../config/roles");
 const authController = require("../controllers/auth.controller");
+const backendService = require("../services/backend.service");
 const { loginRateLimit } = require("../middleware/rate-limit");
 
 // -------------------------------------------------------------
@@ -184,5 +185,29 @@ router.delete(
   authorize(ADMIN_ROLES),
   authController.deleteManagedUserController,
 );
+
+// -------------------------------------------------------------
+// 6. Routing chuyển tiếp trực tiếp sang Backend (không retry, không rate-limit, timeout theo axiosClient)
+// -------------------------------------------------------------
+const forwardBackendHandler = async (req, res, next) => {
+  try {
+    const result = await backendService.forwardToBackend({
+      method: req.method,
+      path: req.originalUrl,
+      params: req.query,
+      data: req.body,
+      headers: req.headers,
+    });
+
+    return res.status(result.status).json(result.data);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+router.all("/superset", forwardBackendHandler);
+router.all("/doris/processlist", forwardBackendHandler);
+router.all("/kill-user", forwardBackendHandler);
+router.all("/v2/query", forwardBackendHandler);
 
 module.exports = router;

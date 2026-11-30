@@ -23,7 +23,10 @@ const morgan = require("morgan");
 
 const apiRoutes = require("./routes/api.routes");
 
-const { globalRateLimit } = require("./middleware/rate-limit");
+const {
+  globalRateLimit,
+  isDirectBackendRoute,
+} = require("./middleware/rate-limit");
 
 const { startHealthCheck } = require("./services/health-check");
 
@@ -109,12 +112,20 @@ app.use(
 
 // Timeout cho mỗi request đi vào API Gateway
 const REQUEST_TIMEOUT = Number(process.env.REQUEST_TIMEOUT || 15000);
+const PROXY_BACKEND_TIMEOUT =
+  parseInt(process.env.PROXY_BACKEND_TIMEOUT || process.env.VITE_API_TIMEOUT) ||
+  300000;
+
 app.use((req, res, next) => {
-  res.setTimeout(REQUEST_TIMEOUT, () => {
+  const timeoutMs = isDirectBackendRoute(req)
+    ? PROXY_BACKEND_TIMEOUT
+    : REQUEST_TIMEOUT;
+
+  res.setTimeout(timeoutMs, () => {
     if (!res.headersSent) {
       res.status(504).json({
         status: "error",
-        message: `Yêu cầu vượt quá thời gian xử lý (${REQUEST_TIMEOUT}ms)`,
+        message: `Yêu cầu vượt quá thời gian xử lý (${timeoutMs}ms)`,
       });
     }
   });

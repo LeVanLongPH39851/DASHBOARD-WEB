@@ -39,13 +39,20 @@ const { callAPIWithUser, killUserRequests } = require("./api");
 const app = express();
 
 // Cho phép React gọi từ localhost:3000 hoặc 5173
-app.use(cors());
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  }),
+);
 app.use(express.json());
 
 // Endpoint cho React gọi
 app.post("/api/superset", async (req, res) => {
   try {
     const { url, payload, user_id } = req.body;
+    // Lấy cookie từ request của frontend (ưu tiên headers.cookie, hoặc sessionCookie nếu truyền trong body)
+    const sessionCookie = req.headers.cookie || req.body.sessionCookie || null;
 
     // Nếu payload chứa user_id → tạo cache key từ payload KHÔNG có user_id
     // (strip cả top-level user_id lẫn filter user_id trong queries[].filters[])
@@ -63,8 +70,8 @@ app.post("/api/superset", async (req, res) => {
       console.log(`🔍 Cache miss: key=${cacheKey}`);
     }
 
-    // Gọi Superset API (gắn user_id để có thể kill sau)
-    const result = await callAPIWithUser(url, payload, user_id);
+    // Gọi Superset API với sessionCookie từ request frontend (gắn user_id để có thể kill sau)
+    const result = await callAPIWithUser(url, payload, user_id, sessionCookie);
 
     const responseData = {
       success: true,

@@ -12,9 +12,10 @@ function errorHandler(err, req, res, next) {
     });
   }
 
-  return res.status(500).json({
-    status: 500,
-    message: "Internal Gateway Error",
+  const statusCode = err.status || err.statusCode || 500;
+  return res.status(statusCode).json({
+    status: statusCode,
+    message: err.message || "Internal Gateway Error",
   });
 }
 

@@ -38,6 +38,7 @@ const ParentTabs = ({
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
     setCurrentTab(tabId);
+    window.scrollTo(0, 0);
   };
 
   // Update underline sau khi DOM render

@@ -1826,7 +1826,7 @@ const UsersManagementContent = () => {
               <strong className="text-color-black-100 dark:text-color-white-90">
                 {targetUser.email}
               </strong>{" "}
-              cùng toàn bộ phân quyền nhóm và báo cáo liên quan sẽ bị thu hồi
+              cùng toàn bộ phân quyền nhóm và Dashboard liên quan sẽ bị thu hồi
               vĩnh viễn.
             </p>
 

@@ -967,14 +967,14 @@ const UsersManagementContent = () => {
                       className="animate-fade-up group/row hover:bg-background-dashboard/80 dark:hover:bg-background-white-8/50 transition-colors"
                     >
                       {/* Tài khoản */}
-                      <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2">
+                      <td className="px-5 max-lg:px-4 max-md:px-3 py-3.5 max-lg:py-3 max-md:py-2.5">
                         <div className="flex items-center gap-3 max-lg:gap-2.5 max-md:gap-2">
                           <div className="relative shrink-0">
-                            <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg max-md:rounded flex items-center justify-center font-bold text-xs max-lg:text-[11px] max-md:text-[10px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white transition-transform duration-200 group-hover/row:scale-105">
+                            <div className="w-9 h-9 max-lg:w-8.5 max-lg:h-8.5 max-md:w-8 max-md:h-8 rounded-xl max-lg:rounded-lg max-md:rounded-md flex items-center justify-center font-bold text-xs max-lg:text-xs max-md:text-[11px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white transition-transform duration-200 group-hover/row:scale-105">
                               {initials}
                             </div>
                             <span
-                              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 max-lg:w-2 max-lg:h-2 rounded-full border-2 border-background-light dark:border-background-chart-dark ${
+                              className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 max-lg:w-2.5 max-lg:h-2.5 max-md:w-2 max-md:h-2 rounded-full border-2 border-background-light dark:border-background-chart-dark ${
                                 user.active
                                   ? "bg-[#0cb7a9] animate-pulse"
                                   : "bg-color-error"
@@ -982,10 +982,10 @@ const UsersManagementContent = () => {
                             />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-bold text-color-black-100 dark:text-color-white-90 text-sm max-lg:text-xs max-md:text-[11px] truncate">
+                            <div className="font-bold text-color-black-100 dark:text-color-white-90 text-sm max-lg:text-[13px] max-md:text-xs truncate">
                               {fullName}
                             </div>
-                            <p className="text-[11px] max-lg:text-[10px] max-md:text-[9px] text-color-black-50 dark:text-color-white-50 font-mono">
+                            <p className="text-[11px] max-lg:text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 font-mono">
                               @{user.username}
                             </p>
                           </div>
@@ -993,14 +993,14 @@ const UsersManagementContent = () => {
                       </td>
 
                       {/* Email */}
-                      <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-mono text-color-black-70 dark:text-color-white-80">
+                      <td className="px-4 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-3 max-md:py-2.5 font-mono text-xs max-lg:text-xs max-md:text-[11px] text-color-black-70 dark:text-color-white-80">
                         {user.email || "—"}
                       </td>
 
                       {/* Vai trò */}
-                      <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                      <td className="px-4 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-3 max-md:py-2.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 max-lg:px-2 max-md:px-1.5 py-1 max-lg:py-0.5 max-md:py-0.5 rounded-full text-[11px] max-lg:text-[10px] max-md:text-[9px] font-semibold border ${roleBadge.classes}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 max-lg:px-2.5 max-md:px-2 py-1 max-lg:py-1 max-md:py-0.5 rounded-full text-[11px] max-lg:text-[11px] max-md:text-[10px] font-semibold border ${roleBadge.classes}`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${roleBadge.dot}`}
@@ -1010,10 +1010,10 @@ const UsersManagementContent = () => {
                       </td>
 
                       {/* Bảo mật */}
-                      <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                        <div className="flex items-center gap-1.5 max-lg:gap-1 flex-wrap">
+                      <td className="px-4 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-3 max-md:py-2.5">
+                        <div className="flex items-center gap-1.5 max-lg:gap-1.5 max-md:gap-1 flex-wrap">
                           <span
-                            className={`inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 rounded-md text-[10px] max-lg:text-[9px] max-md:text-[8px] font-semibold ${
+                            className={`inline-flex items-center px-2 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-lg:text-[10px] max-md:text-[9px] font-semibold ${
                               user.require_otp !== false
                                 ? "bg-[#20A7C9]/15 text-[#20A7C9] dark:text-[#5bd6d8]"
                                 : "bg-background-black-4 dark:bg-white/10 text-color-black-50 dark:text-color-white-50"
@@ -1022,7 +1022,7 @@ const UsersManagementContent = () => {
                             OTP: {user.require_otp !== false ? "Bật" : "Tắt"}
                           </span>
                           <span
-                            className={`inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 rounded-md text-[10px] max-lg:text-[9px] max-md:text-[8px] font-semibold ${
+                            className={`inline-flex items-center px-2 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-lg:text-[10px] max-md:text-[9px] font-semibold ${
                               user.can_change_password !== false
                                 ? "bg-[#7367f0]/15 text-[#7367f0] dark:text-[#a59ff8]"
                                 : "bg-color-error/15 text-color-error"
@@ -1035,14 +1035,14 @@ const UsersManagementContent = () => {
                       </td>
 
                       {/* Trạng thái */}
-                      <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                      <td className="px-4 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-3 max-md:py-2.5">
                         {user.active ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-full text-[11px] max-lg:text-[10px] max-md:text-[9px] font-semibold bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 max-lg:px-2.5 max-md:px-2 py-0.5 rounded-full text-[11px] max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#0cb7a9] animate-pulse" />
                             Hoạt động
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-full text-[11px] max-lg:text-[10px] max-md:text-[9px] font-semibold bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 max-lg:px-2.5 max-md:px-2 py-0.5 rounded-full text-[11px] max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]">
                             <span className="w-1.5 h-1.5 rounded-full bg-color-rating" />
                             Tạm khóa
                           </span>
@@ -1050,28 +1050,28 @@ const UsersManagementContent = () => {
                       </td>
 
                       {/* Khởi tạo */}
-                      <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                        <div className="text-color-black-100 dark:text-color-white-90 font-semibold text-xs max-lg:text-[11px] max-md:text-[10px]">
+                      <td className="px-4 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-3 max-md:py-2.5">
+                        <div className="text-color-black-100 dark:text-color-white-90 font-semibold text-xs max-lg:text-xs max-md:text-[11px]">
                           {user.created_by_name ||
                             user.assigned_by_username ||
                             "Hệ thống"}
                         </div>
-                        <div className="text-[11px] max-lg:text-[10px] max-md:text-[9px] text-color-black-50 dark:text-color-white-50 font-mono">
+                        <div className="text-[11px] max-lg:text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 font-mono">
                           {formatDateDMY(user.created_on)}
                         </div>
                       </td>
 
                       {/* Thao tác */}
-                      <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 text-right">
-                        <div className="inline-flex items-center gap-1.5 max-lg:gap-1">
+                      <td className="px-5 max-lg:px-4 max-md:px-3 py-3.5 max-lg:py-3 max-md:py-2.5 text-right">
+                        <div className="inline-flex items-center gap-1.5 max-lg:gap-1.5 max-md:gap-1">
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(user)}
-                            className="w-7 h-7 max-lg:w-6.5 max-lg:h-6.5 max-md:w-6 max-md:h-6 rounded-lg flex items-center justify-center text-color-ave-reach dark:text-[#5bd6d8] hover:bg-background-ave-reach dark:hover:bg-[#21b8b8]/20 transition cursor-pointer"
+                            className="w-7 h-7 max-lg:w-7 max-lg:h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-ave-reach dark:text-[#5bd6d8] hover:bg-background-ave-reach dark:hover:bg-[#21b8b8]/20 transition cursor-pointer"
                             title="Chi tiết"
                           >
                             <svg
-                              className="w-4 h-4 max-lg:w-3.5 max-lg:h-3.5 max-md:w-3 max-md:h-3"
+                              className="w-4 h-4 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="2"
@@ -1095,11 +1095,11 @@ const UsersManagementContent = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenEdit(user)}
-                                className="w-7 h-7 max-lg:w-6.5 max-lg:h-6.5 max-md:w-6 max-md:h-6 rounded-lg flex items-center justify-center text-color-rating-percent dark:text-[#a59ff8] hover:bg-background-rating-percent dark:hover:bg-[#7367f0]/20 transition cursor-pointer"
+                                className="w-7 h-7 max-lg:w-7 max-lg:h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating-percent dark:text-[#a59ff8] hover:bg-background-rating-percent dark:hover:bg-[#7367f0]/20 transition cursor-pointer"
                                 title="Chỉnh sửa"
                               >
                                 <svg
-                                  className="w-4 h-4 max-lg:w-3.5 max-lg:h-3.5 max-md:w-3 max-md:h-3"
+                                  className="w-4 h-4 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
                                   fill="none"
                                   stroke="currentColor"
                                   strokeWidth="2"
@@ -1116,11 +1116,11 @@ const UsersManagementContent = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenDelete(user)}
-                                className="w-7 h-7 max-lg:w-6.5 max-lg:h-6.5 max-md:w-6 max-md:h-6 rounded-lg flex items-center justify-center text-color-rating dark:text-[#f87171] hover:bg-background-rating dark:hover:bg-[#eb5757]/20 transition cursor-pointer"
+                                className="w-7 h-7 max-lg:w-7 max-lg:h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating dark:text-[#f87171] hover:bg-background-rating dark:hover:bg-[#eb5757]/20 transition cursor-pointer"
                                 title="Xóa"
                               >
                                 <svg
-                                  className="w-4 h-4 max-lg:w-3.5 max-lg:h-3.5 max-md:w-3 max-md:h-3"
+                                  className="w-4 h-4 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
                                   fill="none"
                                   stroke="currentColor"
                                   strokeWidth="2"
@@ -1135,7 +1135,7 @@ const UsersManagementContent = () => {
                               </button>
                             </>
                           ) : (
-                            <span className="inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 rounded-md text-[10px] max-lg:text-[9px] max-md:text-[8px] font-medium bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50 border border-border-black-10 dark:border-background-white-15 select-none">
+                            <span className="inline-flex items-center px-2 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-lg:text-[10px] max-md:text-[9px] font-medium bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50 border border-border-black-10 dark:border-background-white-15 select-none">
                               {user.cannot_manage_reason === "self"
                                 ? "Bạn"
                                 : user.cannot_manage_reason ===

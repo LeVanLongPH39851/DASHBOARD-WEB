@@ -606,16 +606,6 @@ const DashboardListContent = () => {
                   </div>
 
                   <div className="flex items-center justify-between pt-3.5 max-lg:pt-2.5 max-md:pt-2 border-t border-border-black-10 dark:border-background-white-15">
-                    <span
-                      className={`text-xs max-lg:text-[11px] max-md:text-[10px] font-medium transition-colors ${
-                        isDefault
-                          ? "text-[#d97706] dark:text-[#ffd04c]"
-                          : "text-color-black-50 dark:text-color-white-50"
-                      }`}
-                    >
-                      Dashboard trực tuyến
-                    </span>
-
                     <div className="flex items-center gap-1.5 max-lg:gap-1">
                       <button
                         type="button"

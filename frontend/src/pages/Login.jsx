@@ -15,6 +15,8 @@ import { useNavigate } from "react-router-dom";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser, faLock } from "@fortawesome/free-solid-svg-icons";
 import {
   getDashboards,
   login,
@@ -242,15 +244,15 @@ const Login = () => {
         </div>
         <div className="flex justify-center">
           <div className="w-full">
-            <div className="text-center">
-              <h2 className="text-color-black-100 font-semibold text-[32px] max-lg:text-3xl max-md:text-2xl mb-6 max-lg:mb-5 max-md:mb-4">
-                Xin chào
-              </h2>
-              <p className="text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs font-normal mb-16.75 max-lg:mb-15 max-md:mb-12">
-                Vui lòng điền thông tin đăng nhập
-              </p>
-            </div>
             <div className="px-54.75 max-lg:px-30 max-md:px-0">
+              <div>
+                <h2 className="text-color-black-100 font-semibold text-[32px] max-lg:text-3xl max-md:text-2xl mb-6 max-lg:mb-5 max-md:mb-4">
+                  Xin chào
+                </h2>
+                <p className="text-color-p-black-login text-sm max-lg:text-[13px] max-md:text-xs font-normal mb-16.75 max-lg:mb-15 max-md:mb-12">
+                  Vui lòng điền thông tin đăng nhập
+                </p>
+              </div>
               <p className="text-color-footer text-sm max-lg:text-[13px] max-md:text-xs font-normal mb-1">
                 Hoặc sử dụng tài khoản công khai
               </p>
@@ -267,13 +269,19 @@ const Login = () => {
                   <label className="mb-2 max-lg:mb-1.5 max-md:mb-1 text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs font-normal">
                     Tài khoản
                   </label>
-                  <input
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    type="text"
-                    className={`w-full py-3 max-lg:py-2.75 max-md:py-2.5 px-4 max-lg:px-3.75 max-md:px-3.5 rounded-[10px] border ${showErrorName ? "border-color-error" : "border-background-line-gray"} outline-none transition-all duration-700 placeholder:text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs placeholder:font-normal placeholder:text-sm max-lg:placeholder:text-[13px] max-md:placeholder:text-xs text-color-p-black-login font-medium`}
-                    placeholder="Nhập tài khoản ..."
-                  />
+                  <div className="relative">
+                    <FontAwesomeIcon
+                      className="text-color-p-login scale-100 max-lg:scale-95 max-md:scale-90 absolute top-1/2 -translate-y-1/2 left-4 max-lg:left-3.75 max-md:left-3.5"
+                      icon={faUser}
+                    />
+                    <input
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      type="text"
+                      className={`w-full py-3 max-lg:py-2.75 max-md:py-2.5 px-10 max-lg:px-9.5 max-md:px-9 rounded-[10px] border ${showErrorName ? "border-color-error" : "border-background-line-gray"} outline-none transition-all duration-700 placeholder:text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs placeholder:font-normal placeholder:text-sm max-lg:placeholder:text-[13px] max-md:placeholder:text-xs text-color-p-black-login font-medium`}
+                      // placeholder="@username"
+                    />
+                  </div>
                   <p
                     className={`${showErrorName ? "w-full opacity-100 visible" : "w-0 opacity-0 invisible"} text-nowrap overflow-hidden text-color-error transition-all duration-700 font-normal text-sm max-lg:text-[13px] max-md:text-xs absolute left-0 bottom-0 translate-y-full`}
                   >
@@ -285,12 +293,16 @@ const Login = () => {
                     Mật khẩu
                   </label>
                   <div className="relative">
+                    <FontAwesomeIcon
+                      className="text-color-p-login scale-100 max-lg:scale-95 max-md:scale-90 absolute top-1/2 -translate-y-1/2 left-4 max-lg:left-3.75 max-md:left-3.5"
+                      icon={faLock}
+                    />
                     <input
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       type={type ? "password" : "text"}
-                      className={`w-full py-3 max-lg:py-2.75 max-md:py-2.5 px-4 max-lg:px-3.75 max-md:px-3.5 rounded-[10px] border ${showErrorPass ? "border-color-error" : "border-background-line-gray"} outline-none transition-all duration-700 placeholder:text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs placeholder:font-normal placeholder:text-sm max-lg:placeholder:text-[13px] max-md:placeholder:text-xs text-color-p-black-login font-medium`}
-                      placeholder="Nhập mật khẩu ..."
+                      className={`w-full py-3 max-lg:py-2.75 max-md:py-2.5 px-10 max-lg:px-9.5 max-md:px-9 rounded-[10px] border ${showErrorPass ? "border-color-error" : "border-background-line-gray"} outline-none transition-all duration-700 placeholder:text-color-p-login text-sm max-lg:text-[13px] max-md:text-xs placeholder:font-normal placeholder:text-sm max-lg:placeholder:text-[13px] max-md:placeholder:text-xs text-color-p-black-login font-medium`}
+                      // placeholder="••••••••"
                     />
                     <p
                       className={`${showErrorPass ? "w-full opacity-100 visible" : "w-0 opacity-0 invisible"} text-nowrap overflow-hidden text-color-error transition-all duration-700 font-normal text-sm max-lg:text-[13px] max-md:text-xs absolute left-0 bottom-0 translate-y-full`}
@@ -355,12 +367,12 @@ const Login = () => {
         className="w-1/2 rounded-2xl bg-cover bg-center bg-no-repeat relative flex flex-col justify-center items-center section-right max-md:hidden"
       >
         <div className="mb-19.5 max-lg:mb-18 relative z-10">
-          <h1 className="text-color-p-black-login text-[38px] max-lg:text-[35px] font-semibold mb-4 max-lg:mb-3.5">
-            Kết nối dễ dàng cho tất cả
+          <h1 className="max-w-150 max-lg:max-w-120 text-color-p-black-login text-[20px] max-lg:text-[18px] font-semibold mb-4 max-lg:mb-3.5">
+            Minh bạch chỉ số. Tối ưu phát sóng. Bứt phá hiệu quả.
           </h1>
           <p className="max-w-129.5 max-lg:max-w-120 text-color-p-black-login text-sm max-lg:text-[13px] font-normal">
-            Mang AI đến cho tất cả mọi người — bất kể trình độ kỹ thuật, mọi
-            người đều có thể sử dụng AI hiệu quả trong công việc và cuộc sống.
+            Hệ thống đo lường tỷ suất phát sóng trực quan, cung cấp thước đo tin
+            cậy cho mọi chiến dịch truyền thông và sản xuất chương trình.
           </p>
         </div>
         <figure className="w-[70%] max-lg:w-[75%] relative z-10 border-[9px] rounded-[11px] border-color-p-black-login bg-color-p-black-login">

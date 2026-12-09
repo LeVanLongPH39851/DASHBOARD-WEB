@@ -28,16 +28,43 @@ const VietnamToday = () => {
 
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <div
+        className="sidebar"
+        id="dashboardSidebar"
+        aria-label="Dashboard navigation"
+      >
+        <button
+          type="button"
+          className="mobile-nav-close"
+          id="mobileNavClose"
+          aria-label="Close navigation"
+        >
+          &times;
+        </button>
         <h1>Vietnam Today</h1>
         <div className="sub">
           Study dashboard · n = <span id="totalN"></span>
         </div>
         <div id="navList"></div>
-      </aside>
+      </div>
+      <div
+        className="mobile-nav-backdrop"
+        id="mobileNavBackdrop"
+        aria-hidden="true"
+      ></div>
 
       <main className="main">
         <header className="topbar">
+          <button
+            type="button"
+            className="mobile-nav-button"
+            id="mobileMenuBtn"
+            aria-label="Open dashboard menu"
+            aria-controls="dashboardSidebar"
+            aria-expanded="false"
+          >
+            &#9776;
+          </button>
           <div className="pagetitle">
             <h2 id="pageH2"></h2>
             <p id="pageP"></p>
@@ -158,7 +185,14 @@ const VietnamToday = () => {
           </span>
         </div>
 
-        <div className="moduletabs" id="moduleTabs"></div>
+        <div className="mobile-tab-hint" id="mobileTabHint">
+          Swipe across sub-menus to explore &rsaquo;
+        </div>
+        <div
+          className="moduletabs"
+          id="moduleTabs"
+          aria-label="Dashboard sub-menus"
+        ></div>
         <section className="panel">
           <h3 id="panelTitle"></h3>
           <p className="desc" id="panelDesc"></p>

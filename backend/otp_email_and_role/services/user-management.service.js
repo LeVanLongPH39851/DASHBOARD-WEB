@@ -839,6 +839,31 @@ async function updateManagedUser(actorUserId, targetUserId, rawPayload) {
       ],
     );
 
+    // 4. Nếu gán vai trò Admin AMI -> xóa toàn bộ phân quyền nhóm & dashboard thành viên liên quan đến user này
+    let removedMemberDashboards = [];
+    let removedGroupMembers = [];
+    if (isSystemRole(assignedRole.role_code)) {
+      const delDashRes = await rcClient.query(
+        `
+          DELETE FROM member_dashboards
+          WHERE superset_user_id = $1
+          RETURNING group_id, superset_user_id, dashboard_id, assigned_by, created_at
+        `,
+        [tid],
+      );
+      removedMemberDashboards = delDashRes.rows || [];
+
+      const delMemberRes = await rcClient.query(
+        `
+          DELETE FROM group_members
+          WHERE superset_user_id = $1
+          RETURNING group_id, superset_user_id, role_id, created_by, created_at
+        `,
+        [tid],
+      );
+      removedGroupMembers = delMemberRes.rows || [];
+    }
+
     await rcClient.query("COMMIT");
     try {
       await ssClient.query("COMMIT");
@@ -860,6 +885,38 @@ async function updateManagedUser(actorUserId, targetUserId, rawPayload) {
             ],
           );
         }
+        for (const gm of removedGroupMembers) {
+          await rolePool.query(
+            `
+              INSERT INTO group_members (group_id, superset_user_id, role_id, created_by, created_at)
+              VALUES ($1, $2, $3, $4, $5)
+              ON CONFLICT (group_id, superset_user_id) DO NOTHING
+            `,
+            [
+              gm.group_id,
+              gm.superset_user_id,
+              gm.role_id,
+              gm.created_by,
+              gm.created_at,
+            ],
+          );
+        }
+        for (const md of removedMemberDashboards) {
+          await rolePool.query(
+            `
+              INSERT INTO member_dashboards (group_id, superset_user_id, dashboard_id, assigned_by, created_at)
+              VALUES ($1, $2, $3, $4, $5)
+              ON CONFLICT (group_id, superset_user_id, dashboard_id) DO NOTHING
+            `,
+            [
+              md.group_id,
+              md.superset_user_id,
+              md.dashboard_id,
+              md.assigned_by,
+              md.created_at,
+            ],
+          );
+        }
       } catch (compErr) {
         console.error("[User Update Compensation Error]", compErr.message);
       }
@@ -871,7 +928,12 @@ async function updateManagedUser(actorUserId, targetUserId, rawPayload) {
       action: AUDIT_ACTIONS.USER_UPDATE,
       targetType: "USER",
       targetId: tid,
-      description: `Cập nhật tài khoản "${data.username}" (#${tid}) với vai trò "${assignedRole.role_code}"`,
+      description: `Cập nhật tài khoản "${data.username}" (#${tid}) với vai trò "${assignedRole.role_code}"${
+        isSystemRole(assignedRole.role_code) &&
+        (removedGroupMembers.length > 0 || removedMemberDashboards.length > 0)
+          ? ` (đã gỡ khỏi ${removedGroupMembers.length} nhóm và ${removedMemberDashboards.length} phân quyền dashboard)`
+          : ""
+      }`,
       metadata: {
         target_user_id: tid,
         username: data.username,
@@ -883,6 +945,8 @@ async function updateManagedUser(actorUserId, targetUserId, rawPayload) {
         active: data.active,
         require_otp: data.require_otp,
         can_change_password: data.can_change_password,
+        cleared_group_members_count: removedGroupMembers.length,
+        cleared_member_dashboards_count: removedMemberDashboards.length,
       },
     });
   } catch (error) {

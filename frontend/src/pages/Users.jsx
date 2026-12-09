@@ -1538,6 +1538,24 @@ const UsersManagementContent = () => {
                 </div>
               </div>
 
+              {showEditModal &&
+                targetUser &&
+                String(targetUser.role_code || "").toLowerCase() !==
+                  "admin_ami" &&
+                roleOptions.some(
+                  (r) =>
+                    String(r.id) === String(formData.role_id) &&
+                    String(r.role_code || "").toLowerCase() === "admin_ami",
+                ) && (
+                  <div className="p-3 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] max-lg:text-[10px] max-md:text-[9px] leading-relaxed">
+                    <strong>Lưu ý:</strong> Khi gán quyền{" "}
+                    <strong>Admin AMI</strong>, tài khoản này sẽ xem được toàn bộ
+                    nhóm và Dashboard trong hệ thống nên dữ liệu phân nhóm và
+                    dashboard thành viên hiện tại của tài khoản sẽ tự động được
+                    xóa bỏ.
+                  </div>
+                )}
+
               {showAddModal && (
                 <div className="grid grid-cols-2 max-md:grid-cols-1 gap-3.5 max-lg:gap-2.5 max-md:gap-2 pt-2 border-t border-border-black-10 dark:border-background-white-15">
                   <div>

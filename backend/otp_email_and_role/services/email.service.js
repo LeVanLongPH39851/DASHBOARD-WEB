@@ -21,7 +21,28 @@ const LOGO_PATH = fs.existsSync(
   ? path.join(__dirname, "../assets/logo_VTVRating_white.png")
   : path.join(__dirname, "../assets/logo_VTVRating_dark.png");
 
-async function sendOtpEmail(email, otp) {
+const expiryDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function formatExpiryDate(date) {
+  const parts = Object.fromEntries(
+    expiryDateFormatter
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
+  );
+  return `${parts.hour}:${parts.minute}:${parts.second} ${parts.day}/${parts.month}/${parts.year}`;
+}
+
+async function sendOtpEmail(email, otp, expiresAt) {
+  const expiryText = formatExpiryDate(expiresAt);
   const attachments = [];
   const hasLogo = fs.existsSync(LOGO_PATH);
   if (hasLogo) {
@@ -45,15 +66,7 @@ async function sendOtpEmail(email, otp) {
     "",
     `Mã OTP xác thực đăng nhập hệ thống VTVRatings của bạn là: ${otp}`,
     "",
-    "Mã có hiệu lực trong vòng 5 phút (kể từ khi yêu cầu).",
-    "",
-    "LƯU Ý BẢO MẬT:",
-    "- Tuyệt đối KHÔNG chia sẻ mã OTP này cho bất kỳ ai, kể cả nhân viên quản trị hệ thống.",
-    "- Nếu bạn KHÔNG gửi yêu cầu đăng nhập này, vui lòng bỏ qua email và đổi mật khẩu ngay lập tức.",
-    "",
-    "Trân trọng,",
-    "Hệ thống VTVRatings — Powered by NEO-TAM",
-    "(Đây là email tự động, vui lòng không phản hồi lại email này)",
+    `Mã OTP có hiệu lực đến: ${expiryText}`,
   ].join("\n");
 
   const logoHtml = hasLogo
@@ -98,7 +111,7 @@ async function sendOtpEmail(email, otp) {
           <tr>
             <td align="center" style="padding: 0 35px 22px 35px;">
               <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #475569;">
-                Bạn hoặc ai đó vừa gửi yêu cầu đăng nhập vào hệ thống <strong>VTVRatings</strong>. Vui lòng sử dụng mã OTP bên dưới để hoàn tất xác thực:
+                Bạn vừa gửi yêu cầu đăng nhập vào hệ thống <strong>VTVRatings</strong>.<br/>Vui lòng sử dụng mã OTP bên dưới để hoàn tất xác thực:
               </p>
             </td>
           </tr>
@@ -113,7 +126,7 @@ async function sendOtpEmail(email, otp) {
                     <span style="display: inline-block; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; font-size: 34px; font-weight: 800; color: #0284c7; letter-spacing: 10px; padding-left: 10px; line-height: 1.2;">${otp}</span>
                     <div style="margin-top: 14px;">
                       <span style="display: inline-block; background-color: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px;">
-                        ⏱️ Có hiệu lực trong vòng 5 phút
+                        ⏱️ Có hiệu lực đến: ${expiryText}
                       </span>
                     </div>
                   </td>
@@ -152,14 +165,14 @@ async function sendOtpEmail(email, otp) {
           <tr>
             <td align="center" style="padding: 24px 30px 30px 30px;">
               <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 600; color: #475569;">
-                Hệ thống Đo lường &amp; Báo cáo Khán giả Truyền hình — VTVRatings
+                VTVRatings - Đo lường khán giả truyền hình
               </p>
               <p style="margin: 0 0 10px 0; font-size: 11px; color: #94a3b8; font-weight: 500;">
-                POWERED BY NEO-TAM
+                Hệ thống do NEO-TAM vận hành và cung cấp
               </p>
               <p style="margin: 0; font-size: 11px; line-height: 1.5; color: #94a3b8;">
-                Đây là email tự động từ hệ thống, vui lòng không phản hồi thư này.<br>
-                &copy; 2026 VTVRatings. All rights reserved.
+                Đây là email tự động từ hệ thống, vui lòng không trả lời email này.<br>
+                Bản quyền VTVRatings thuộc Đài Truyền hình Việt Nam.
               </p>
             </td>
           </tr>

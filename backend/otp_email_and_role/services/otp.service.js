@@ -82,10 +82,11 @@ async function createOtp({ email, sessionCookie, user }) {
     attempts: 0,
   };
 
+  const expiresAt = new Date(Date.now() + OTP_TTL * 1000);
   await otpRedis.set(redisKey, JSON.stringify(data), "EX", OTP_TTL);
 
   try {
-    await emailService.sendOtpEmail(email, otp);
+    await emailService.sendOtpEmail(email, otp, expiresAt);
   } catch (error) {
     await otpRedis.del(redisKey);
     console.error("[OTP Email Error]", error.message);
@@ -132,6 +133,7 @@ async function resendOtp(challengeId) {
 
   const otp = crypto.randomInt(100000, 1000000).toString();
   const newOtpHash = hashOtp(challengeId, otp);
+  const expiresAt = new Date(Date.now() + OTP_TTL * 1000);
 
   const updated = await otpRedis.eval(
     RESEND_LUA_SCRIPT,
@@ -146,7 +148,7 @@ async function resendOtp(challengeId) {
   }
 
   try {
-    await emailService.sendOtpEmail(data.email, otp);
+    await emailService.sendOtpEmail(data.email, otp, expiresAt);
   } catch (error) {
     await otpRedis.set(redisKey, raw, "KEEPTTL").catch(() => {});
     console.error("[OTP Resend Email Error]", error.message);

@@ -1,10 +1,43 @@
 const DASHBOARD_ROUTES = {
-  58: { id: 58, slug: "rating", path: "/dashboard/rating" },
-  67: { id: 67, slug: "world-cup-2026", path: "/dashboard/world-cup-2026" },
-  64: { id: 64, slug: "brand", path: "/dashboard/brand" },
-  62: { id: 62, slug: "spot", path: "/dashboard/spot" },
-  80: { id: 80, slug: "vietnam-today", path: "/dashboard/vietnam-today" },
-  75: { id: 75, slug: "survey", path: "/dashboard/survey" },
+  58: {
+    id: 58,
+    slug: "rating",
+    path: "/dashboard/rating",
+    description: "Tổng quan về các Kênh truyền hình VTV trên phạm vi Toàn quốc",
+  },
+  67: {
+    id: 67,
+    slug: "world-cup-2026",
+    path: "/dashboard/world-cup-2026",
+    description: "WC thì thôi không cần, chắc bỏ đi, ko dùng nữa",
+  },
+  64: {
+    id: 64,
+    slug: "brand",
+    path: "/dashboard/brand",
+    description:
+      "Báo cáo hiệu quả quảng cáo của từng Nhãn hàng (đo lường trên VTVGo)",
+  },
+  62: {
+    id: 62,
+    slug: "spot",
+    path: "/dashboard/spot",
+    description:
+      "Báo cáo tổng hợp hiệu quả kinh doanh Quảng cáo (đo lường trên VTVGo)",
+  },
+  80: {
+    id: 80,
+    slug: "vietnam-today",
+    path: "/dashboard/vietnam-today",
+    description:
+      "Theo dõi hiệu suất của VIETNAM TODAY trên các nền tảng phát sóng và truyền thông",
+  },
+  75: {
+    id: 75,
+    slug: "survey",
+    path: "/dashboard/survey",
+    description: "Kết quả khảo sát quốc tế về kênh VIETNAM TODAY năm 2026",
+  },
 };
 
 const MAPPED_DASHBOARD_IDS = Object.keys(DASHBOARD_ROUTES).map(Number);
@@ -33,4 +66,3 @@ module.exports = {
   MAPPED_DASHBOARD_IDS,
   resolveDashboardTarget,
 };
-

@@ -199,7 +199,7 @@ const SECTIONS = {
     access: { label:'How they access their usual program', type:'categorical', field:'access', rank:true, desc:'The single way people most often access their usual news program, ranked from most to least common.' },
     tvtype: { label:'TV channel type', type:'flags', desc:'Types of TV channels usually watched for international news.', fields:[
       ['tvtype_local_general','Local/national general channels'],['tvtype_local_dedicated_news','Local/national news channels'],['tvtype_international_news','International news channels'],['tvtype_other_tv','Other type of channel'] ] },
-    platforms: { label:'Platforms for news', type:'flags', desc:'Online platforms people get most of their news content from. Each platform is rebased to respondents in markets where that platform is available in the study.', fields:[
+    platforms: { label:'Platforms for news', type:'flags', desc:'News platforms reported by the selected audience. The default ranking uses a common base: all selected respondents. Eligible-market penetration remains available as a separate view.', fields:[
       ['plat_YouTube','YouTube'],['plat_Facebook','Facebook'],['plat_Instagram','Instagram'],['plat_WhatsApp','WhatsApp'],['plat_X_Twitter','X / Twitter'],['plat_TikTok','TikTok'],['plat_Telegram','Telegram'],['plat_LinkedIn','LinkedIn'],['plat_Reddit','Reddit'],['plat_Snapchat','Snapchat'],['plat_Threads','Threads'],['plat_Dailymotion','Dailymotion'],['plat_Discord','Discord'],['plat_RedNote','RedNote (Xiaohongshu)'],['plat_WeChat','WeChat'],['plat_Weibo','Weibo'],['plat_Douyin','Douyin'],['plat_Bilibili','Bilibili'],['plat_Kuaishou','Kuaishou'],['plat_Zhihu','Zhihu'],['plat_Youku','Youku'],['plat_ShareChat','ShareChat'],['plat_Moj','Moj'],['plat_KakaoTalk','KakaoTalk'],['plat_NaverBlog','Naver Blog/Café'] ] },
   }},
   viewing_time: { label:'Viewing time', icon:'🕒', modules: {
@@ -821,6 +821,7 @@ function baseNFlag(rows, field) {
 }
 
 function renderFlagsModule(mod, rowsA, rowsB) {
+  if (currentSection==='devices_sources' && currentModule==='platforms') return renderPlatformNewsModule(rowsA, rowsB);
   const vizArea = document.getElementById('vizArea');
   const hasSummary = !!mod.summaryBinary;
   const wrap = hasSummary ? document.createElement('div') : null;
@@ -903,6 +904,83 @@ function renderFlagsModule(mod, rowsA, rowsB) {
   }
 }
 
+
+
+// v1526. Keep market-eligibility filtering for the conditional local measure; never use
+// differently rebased percentages in a cross-platform ranking by default.
+let platformNewsMode = 'overall'; // overall | eligible
+function platformReachSummary(rows, field) {
+  const eligible=fieldEligibleRows(rows,field);
+  const users=eligible.filter(r=>val(r,field)===1);
+  return {total:rows.length, eligibleN:eligible.length, usersN:users.length,
+    totalPct:rows.length ? users.length/rows.length*100 : null,
+    eligiblePct:eligible.length ? users.length/eligible.length*100 : null,
+    eligibleRows:eligible, usersRows:users};
+}
+function platformModeBar(onSelect) {
+  const bar=document.createElement('div');bar.className='platform-modebar';
+  const text=currentLang==='vi';
+  const hint=document.createElement('span');hint.className='mode-label';hint.textContent=text?'Xếp hạng theo tỷ lệ':'Rank by';bar.appendChild(hint);
+  [['overall',text?'Tỷ lệ sử dụng trên toàn bộ nhóm':'Overall audience reach'],
+    ['eligible',text?'Tỷ lệ trong các thị trường có nền tảng':'Eligible-market penetration']].forEach(([mode,label])=>{
+    const b=document.createElement('button');b.type='button';b.className='mode-btn'+(platformNewsMode===mode?' active':'');
+    b.textContent=label;b.setAttribute('aria-pressed',platformNewsMode===mode?'true':'false');
+    b.onclick=()=>{platformNewsMode=mode; if(typeof onSelect==='function')onSelect(mode);render();};bar.appendChild(b);
+  });
+  return bar;
+}
+function renderPlatformNewsModule(rowsA, rowsB){
+  const viz=document.getElementById('vizArea'), inVi=currentLang==='vi';
+  viz.appendChild(platformModeBar());
+  const explanatory=document.createElement('p');explanatory.className='platform-modehelp';
+  explanatory.innerHTML=inVi
+    ? (platformNewsMode==='overall'
+        ? '<b>Xếp hạng theo cùng mẫu số:</b> Số người dùng nền tảng chia cho toàn bộ người trả lời trong nhóm đã chọn, kể cả các thị trường không được hỏi về nền tảng này. Chỉ số bên dưới thể hiện tỷ lệ sử dụng trong các thị trường có nền tảng. Đây là tỷ lệ trong mẫu khảo sát, không phải ước tính độ phủ trên dân số.'
+        : '<b>Phân tích theo thị trường có nền tảng:</b> Số người dùng nền tảng chia cho số người được hỏi về nền tảng đó tại các thị trường tương ứng. Mẫu số khác nhau giữa các nền tảng nên <b>không dùng thứ hạng này để so sánh độ phủ trên toàn bộ các thị trường khảo sát.</b>')
+    : (platformNewsMode==='overall'
+        ? '<b>Comparable ranking:</b> Platform users / all respondents in the selected audience, including markets where that platform is not offered. The secondary figure shows penetration among eligible respondents in available markets. These are sample shares, not population-weighted advertising reach estimates.'
+        : '<b>Available-market analysis:</b> Platform users / eligible respondents in markets where the platform was asked. Bases differ by platform, so <b>do not use this ranking to compare overall cross-market reach.</b>');
+  viz.appendChild(explanatory);
+  const section=SECTIONS.devices_sources.modules.platforms;
+  const data=section.fields.map(([field,label])=>({field,label,a:platformReachSummary(rowsA,field),b:compareOn?platformReachSummary(rowsB,field):null}))
+    .filter(d=>d.a.eligibleN>0 || (d.b&&d.b.eligibleN>0));
+  const valueOf=(st)=>st?(platformNewsMode==='overall'?st.totalPct:st.eligiblePct):null;
+  // In comparison mode, rank by the strongest of A/B, preventing zero-eligible A from hiding B's reach.
+  data.sort((x,y)=>(compareOn?Math.max(valueOf(y.a)||0,valueOf(y.b)||0):valueOf(y.a)||0)
+    -(compareOn?Math.max(valueOf(x.a)||0,valueOf(x.b)||0):valueOf(x.a)||0));
+  if (!data.length){const no=document.createElement('p');no.className='platform-modehelp';no.textContent=inVi?'Không có dữ liệu nền tảng phù hợp cho đối tượng này.':'No platforms were measured for the selected audience.';viz.appendChild(no);return;}
+  const fmt=n=>n===null?'n/a':(n<10?n.toFixed(1):n.toFixed(0))+'%';
+  const percentWidth=n=>Math.max(0,Math.min(100,n||0)).toFixed(1)+'%';
+  data.forEach(d=>{
+    const va=valueOf(d.a),vb=valueOf(d.b);
+    const row=document.createElement('div');row.className='barrow platform-news-row';
+    const details=(st,side)=>{
+      const second=platformNewsMode==='overall'
+        ? (inVi?'Trong thị trường có nền tảng: ':'Available-market: ')+fmt(st.eligiblePct)+` (n=${st.eligibleN})`
+        : (inVi?'Trên toàn bộ nhóm đã chọn: ':'Across total audience: ')+fmt(st.totalPct)+` (n=${st.total})`;
+      const warning=st.eligibleN>0&&st.eligibleN<50?' <span class="warn">'+(inVi?'mẫu nhỏ':'small base')+'</span>':'';
+      return `<div class="${side?'audline':''}"><span class="headline ${side==='B'?'B':''}">${side?side+' ':''}${fmt(valueOf(st))}</span><span class="secondary">${second}${warning}</span></div>`;
+    };
+    if(compareOn){
+      const disjoint=!rowsA.some(r=>rowsB.includes(r));
+      const sig=disjoint?twoPropSig(d.a.usersN,d.a.total,d.b.usersN,d.b.total):false;
+      row.innerHTML=`<div class="barlabel">${d.label}</div><div class="bartrack"><div class="barfillA" style="width:${percentWidth(va)}"></div><div class="barfillB" style="width:${percentWidth(vb)}"></div></div><div class="barval">${details(d.a,'A')}${details(d.b,'B')}${platformNewsMode==='overall'?sigSuffix(sig,va,vb):''}</div>`;
+    } else {
+      row.innerHTML=`<div class="barlabel">${d.label}</div><div class="bartrack"><div class="barfillSingle" style="width:${percentWidth(va)}"></div></div><div class="barval">${details(d.a,'')}</div>`;
+      const base=platformNewsMode==='overall'?rowsA:d.a.eligibleRows;
+      makeClickable(row,base,r=>val(r,d.field)===1,d.label);
+    }
+    row.title=inVi
+      ? `${d.label} | Nhóm A: toàn bộ nhóm ${d.a.usersN}/${d.a.total} = ${fmt(d.a.totalPct)}; trong thị trường có nền tảng ${d.a.usersN}/${d.a.eligibleN} = ${fmt(d.a.eligiblePct)}`
+        +(compareOn?` | Nhóm B: toàn bộ nhóm ${d.b.usersN}/${d.b.total} = ${fmt(d.b.totalPct)}; trong thị trường có nền tảng ${d.b.usersN}/${d.b.eligibleN} = ${fmt(d.b.eligiblePct)}`:'')
+      : `${d.label} | Audience A: overall ${d.a.usersN}/${d.a.total} = ${fmt(d.a.totalPct)}; available markets ${d.a.usersN}/${d.a.eligibleN} = ${fmt(d.a.eligiblePct)}`
+        +(compareOn?` | Audience B: overall ${d.b.usersN}/${d.b.total} = ${fmt(d.b.totalPct)}; available markets ${d.b.usersN}/${d.b.eligibleN} = ${fmt(d.b.eligiblePct)}`:'');
+    viz.appendChild(row);
+  });
+  document.getElementById('panelFootnote').textContent=inVi
+    ? `Mẫu chung: Đối tượng A n=${rowsA.length}${compareOn?' · B n='+rowsB.length:''}. Tỷ lệ chung dùng cùng mẫu chọn cho mọi nền tảng. Tỷ lệ khả dụng có số mẫu riêng theo nền tảng, không phù hợp để xếp hạng toàn thị trường. Nền tảng có số mẫu đủ điều kiện dưới 50 chỉ nên xem như chỉ báo.`
+    : `Common selected base: Audience A n=${rowsA.length}${compareOn?' · B n='+rowsB.length:''}. Overall reach uses each audience's full selected base; available-market percentages use platform-specific eligible n. Eligible bases below 50 are directional only. Multi-select: platform users overlap. Significance is shown only for non-overlapping audiences.`;
+}
 
 const SOCIAL_STIMULI = {
   post_cultural_top2: {
@@ -2362,8 +2440,8 @@ const PLATFORM_DIMS = [
 ];
 function platformDim(key){ return PLATFORM_DIMS.find(x=>x.key===key)||PLATFORM_DIMS[0]; }
 function platformLabel(key){ const p=PLATFORM_OPTIONS.find(x=>x.key===key); return p?p.label:key; }
-function platformUniverse(rows, field){ return fieldEligibleRows(rows,field); }
-function platformUsers(rows, field){ return platformUniverse(rows,field).filter(r=>val(r,field)===1); }
+function platformUniverse(rows, field){ return platformNewsMode==='overall'?rows:fieldEligibleRows(rows,field); }
+function platformUsers(rows, field){ return fieldEligibleRows(rows,field).filter(r=>val(r,field)===1); }
 function platformProfileStat(universe, users, dim, catKey){
   const segmentUniverse=universe.filter(r=>dim.test(r,catKey));
   const segmentUsers=segmentUniverse.filter(r=>users.includes(r));
@@ -2392,44 +2470,50 @@ function renderPlatformProfileModule(rowsA,rowsB){
   const universe=platformUniverse(rows,field), users=platformUsers(rows,field);
   const toolbar=document.createElement('div'); toolbar.className='driver-toolbar';
   platformAudienceToggle(toolbar);
+  toolbar.appendChild(platformModeBar());
   toolbar.appendChild(driverSelect('Platform',platformProfileKey,PLATFORM_OPTIONS,v=>{platformProfileKey=v;render();}));
   toolbar.appendChild(driverSelect('Audience dimension',platformProfileDimKey,PLATFORM_DIMS,v=>{platformProfileDimKey=v;render();}));
   const reach=universe.length?users.length/universe.length*100:null;
   const box=document.createElement('div'); box.className=`driver-benchmark aud${platformAudienceKey}`;
-  box.innerHTML=`<div class="eyebrow">Overall platform reach in selected audience</div><div class="value">${reach===null?'n/a':reach.toFixed(0)+'%'}</div><div class="note">${platformLabel(field)} · users n=${users.length.toLocaleString()} · eligible n=${universe.length.toLocaleString()}</div>${compareOn?`<div class="driver-active-note ${platformAudienceKey}">Analyzing Audience ${platformAudienceKey}</div>`:''}`;
+  box.innerHTML=`<div class="eyebrow">${platformNewsMode==='overall'?'Reach across full selected audience':'Eligible-market penetration'}</div><div class="value">${reach===null?'n/a':reach.toFixed(0)+'%'}</div><div class="note">${platformLabel(field)} · users n=${users.length.toLocaleString()} · ${platformNewsMode==='overall'?'total':'eligible'} n=${universe.length.toLocaleString()} · platform-eligible n=${fieldEligibleRows(rows,field).length.toLocaleString()}</div>${compareOn?`<div class="driver-active-note ${platformAudienceKey}">Analyzing Audience ${platformAudienceKey}</div>`:''}`;
   toolbar.appendChild(box); viz.appendChild(toolbar);
   const explain=document.createElement('p'); explain.className='platform-note';
-  explain.innerHTML='<b>Each row shows platform reach within that segment.</b> Index 100 means the segment reach matches the overall selected-audience reach. Above 100 = stronger reach in that segment; below 100 = weaker reach. ▲ / ▼ indicates a significant difference at 95%. Platform audiences overlap because respondents could select more than one platform.';
+  explain.innerHTML=platformNewsMode==='overall'
+    ? '<b>Comparable overall reach:</b> each segment percentage is platform users divided by everyone in that segment, including countries where the platform was not asked. Index 100 matches the overall selected-audience reach; geography and platform availability affect the index. Switch to eligible-market penetration to study local usage.'
+    : '<b>Eligible-market penetration:</b> each segment percentage uses only those eligible for that platform. Index 100 matches the eligible selected-audience penetration. These percentages are not directly comparable across different platforms; small eligible bases are directional.';
   viz.appendChild(explain);
   const head=document.createElement('div'); head.className='driver-headrow'; head.innerHTML='<div>Audience segment</div><div>Platform reach vs overall benchmark</div><div>Segment reach</div><div>Index</div><div>Users n</div>'; viz.appendChild(head);
   const list=document.createElement('div'); list.className='driver-list';
   const groups=dim.cats.map(([key,label])=>({key,label,st:platformProfileStat(universe,users,dim,key)}));
   groups.forEach(g=>{ const st=g.st,row=document.createElement('div'); row.className='driver-row'+(st.segmentN>0?' clickable':' unavailable'); const dir=st.idx===null?'':(st.idx>=100?'high':'low');
     row.innerHTML=`<div class="driver-label">${g.label}</div><div class="driver-track"><div class="bench" style="width:${Math.min(100,st.benchmarkPct||0)}%"></div><div class="rate" style="width:${Math.min(100,st.reachPct||0)}%"></div></div><div class="driver-rate">${st.reachPct===null?'N/A':st.reachPct.toFixed(0)+'%'}</div><div class="driver-index ${dir}">${st.idx===null?'—':'idx '+st.idx}${st.sig?(st.idx>=100?' ▲':' ▼'):''}</div><div class="driver-n">${st.segmentN>0?'n='+st.userN.toLocaleString():'—'}</div>`;
-    row.title=st.segmentN>0 ? `${g.label}: ${st.reachPct.toFixed(1)}% use ${platformLabel(field)}; overall selected-audience reach ${st.benchmarkPct===null?'n/a':st.benchmarkPct.toFixed(1)+'%'}; index ${st.idx??'n/a'}; users n=${st.userN}; segment eligible n=${st.segmentN}` : (currentLang==='vi'?'Nền tảng này không khả dụng/không được hỏi tại thị trường này.':'This platform is not available / was not asked in this market.');
+    row.title=st.segmentN>0 ? `${g.label}: ${st.reachPct.toFixed(1)}% use ${platformLabel(field)}; overall selected-audience reach ${st.benchmarkPct===null?'n/a':st.benchmarkPct.toFixed(1)+'%'}; index ${st.idx??'n/a'}; users n=${st.userN}; segment base n=${st.segmentN}; platform-eligible n=${fieldEligibleRows(rows,field).filter(r=>dim.test(r,g.key)).length}` : (currentLang==='vi'?'Nền tảng này không khả dụng/không được hỏi tại thị trường này.':'This platform is not available / was not asked in this market.');
     if(st.segmentN>0) row.onclick=()=>{ showDrilldown(st.segmentUsers,st.segmentUniverse,`${platformLabel(field)} reach · ${g.label}`,false); }; list.appendChild(row); });
   viz.appendChild(list);
-  document.getElementById('panelFootnote').textContent=`Base: respondents in the current ${compareOn?('Audience '+platformAudienceKey):'selected audience'} with a valid Platforms for news response. Overall ${platformLabel(field)} reach = ${reach===null?'n/a':reach.toFixed(0)+'%'} (${users.length.toLocaleString()}/${universe.length.toLocaleString()}). Each row uses that segment's eligible respondents as its denominator. Multi-select question; platform audiences overlap.`;
+  document.getElementById('panelFootnote').textContent=`${platformNewsMode==='overall'?'Common full-audience base':'Available-market eligible base'}: ${universe.length.toLocaleString()}. ${platformLabel(field)} reported reach ${reach===null?'n/a':reach.toFixed(1)+'%'} (${users.length.toLocaleString()}/${universe.length.toLocaleString()}). ${platformNewsMode==='overall'?'Each segment uses its entire selected base, including unavailable markets.':'Each segment uses its platform-specific eligible base; avoid comparisons across platform rankings.'} Multi-select responses can overlap.`;
 }
 function renderPlatformMatrixModule(rowsA,rowsB){
   const viz=document.getElementById('vizArea');
   const rows=platformAudienceRows(rowsA,rowsB), dim=platformDim(platformMatrixDimKey);
   const toolbar=document.createElement('div'); toolbar.className='driver-toolbar';
   platformAudienceToggle(toolbar);
+  toolbar.appendChild(platformModeBar());
   toolbar.appendChild(driverSelect('Audience dimension',platformMatrixDimKey,PLATFORM_DIMS,v=>{platformMatrixDimKey=v;render();}));
   const box=document.createElement('div'); box.className=`driver-benchmark aud${platformAudienceKey}`;
   box.innerHTML=`<div class="eyebrow">How to read</div><div class="note"><b>Index 100</b> = platform reach in the segment matches overall selected-audience reach. Higher values show stronger reach; lower values show weaker reach. Hover a column header for the overall platform reach.</div>${compareOn?`<div class="driver-active-note ${platformAudienceKey}">Analyzing Audience ${platformAudienceKey}</div>`:''}`;
   toolbar.appendChild(box); viz.appendChild(toolbar);
-  const note=document.createElement('p'); note.className='platform-note'; note.textContent='Each cell shows the share of that audience segment using the platform. This matrix compares individual platforms reported as sources for news content; platform audiences overlap.'; viz.appendChild(note);
+  const note=document.createElement('p'); note.className='platform-note'; note.textContent=platformNewsMode==='overall'
+    ? 'Columns are sorted by reported reach across the full selected audience (common denominator). Each cell uses the full audience segment as its base; platform availability varies by market. Platform users overlap.'
+    : 'This is a local-market penetration view: each platform has a different eligible denominator. Compare within a platform, not platform rankings across markets. Small eligible bases require caution.'; viz.appendChild(note);
   const pdata=PLATFORM_FIELDS.map(([field,label])=>{const universe=platformUniverse(rows,field), users=platformUsers(rows,field);return {field,label,universe,users,reach:universe.length?users.length/universe.length*100:null};}).filter(p=>p.universe.length>0 && p.users.length>0).sort((a,b)=>(b.reach||0)-(a.reach||0));
   const wrap=document.createElement('div'); wrap.className='driver-matrix-wrap'; const table=document.createElement('table'); table.className='driver-matrix platform-matrix';
-  const thead=document.createElement('thead'),hr=document.createElement('tr'); hr.innerHTML='<th>Audience segment</th>'+pdata.map(p=>`<th title="${p.label}: ${(p.reach||0).toFixed(1)}% overall selected-audience reach; users n=${p.users.length}; eligible n=${p.universe.length}">${p.label}<span class="platform-reach">Overall ${(p.reach||0).toFixed(0)}% · n=${p.users.length}</span></th>`).join(''); thead.appendChild(hr); table.appendChild(thead);
+  const thead=document.createElement('thead'),hr=document.createElement('tr'); hr.innerHTML='<th>Audience segment</th>'+pdata.map(p=>`<th title="${p.label}: ${(p.reach||0).toFixed(1)}% ${platformNewsMode==='overall'?'overall audience reach':'eligible-market penetration'}; users n=${p.users.length}; base n=${p.universe.length}; platform-eligible n=${fieldEligibleRows(rows,p.field).length}">${p.label}<span class="platform-reach">${platformNewsMode==='overall'?'Overall':'Eligible'} ${(p.reach||0).toFixed(0)}% · n=${p.users.length}</span></th>`).join(''); thead.appendChild(hr); table.appendChild(thead);
   const tbody=document.createElement('tbody');
   dim.cats.forEach(([catKey,catLabel])=>{ const universeAny=rows.filter(r=>dim.test(r,catKey)).length; if(!universeAny)return; const tr=document.createElement('tr'),name=document.createElement('td');name.textContent=catLabel;tr.appendChild(name);
-    pdata.forEach(p=>{const st=platformProfileStat(p.universe,p.users,dim,catKey),td=document.createElement('td');const c=st.idx===null?'neutral':(st.idx>=110?'high':st.idx<=90?'low':'neutral');td.className=`driver-cell ${c}${st.sig?' sig':''}${st.userN<30?' smallbase':''}`;td.innerHTML=`<div class="idx">${st.idx===null?'—':st.idx}${st.sig?(st.idx>=100?' ▲':' ▼'):''}</div><div class="pct">${st.reachPct===null?'n/a':st.reachPct.toFixed(0)+'%'} · n=${st.userN}</div>`;td.title=`${p.label} · ${catLabel}: ${st.reachPct===null?'n/a':st.reachPct.toFixed(1)+'%'} segment reach; overall benchmark ${st.benchmarkPct===null?'n/a':st.benchmarkPct.toFixed(1)+'%'}; index ${st.idx??'n/a'}; users n=${st.userN}; segment eligible n=${st.segmentN}`;td.onclick=()=>{showDrilldown(st.segmentUsers,st.segmentUniverse,`${p.label} reach · ${catLabel}`,false);};tr.appendChild(td);});tbody.appendChild(tr); });
+    pdata.forEach(p=>{const st=platformProfileStat(p.universe,p.users,dim,catKey),td=document.createElement('td');const c=st.idx===null?'neutral':(st.idx>=110?'high':st.idx<=90?'low':'neutral');const localEligibleN=fieldEligibleRows(rows,p.field).filter(r=>dim.test(r,catKey)).length;td.className=`driver-cell ${c}${st.sig?' sig':''}${localEligibleN<50?' smallbase':''}`;td.innerHTML=`<div class="idx">${st.idx===null?'—':st.idx}${st.sig?(st.idx>=100?' ▲':' ▼'):''}</div><div class="pct">${st.reachPct===null?'n/a':st.reachPct.toFixed(0)+'%'} · n=${st.userN}</div>`;td.title=`${p.label} · ${catLabel}: ${st.reachPct===null?'n/a':st.reachPct.toFixed(1)+'%'} segment reach; overall benchmark ${st.benchmarkPct===null?'n/a':st.benchmarkPct.toFixed(1)+'%'}; index ${st.idx??'n/a'}; users n=${st.userN}; segment base n=${st.segmentN}; platform-eligible n=${localEligibleN}`;td.onclick=()=>{showDrilldown(st.segmentUsers,st.segmentUniverse,`${p.label} reach · ${catLabel}`,false);};tr.appendChild(td);});tbody.appendChild(tr); });
   table.appendChild(tbody);wrap.appendChild(table);viz.appendChild(wrap);
-  const lg=document.createElement('div');lg.className='driver-legend';lg.innerHTML='<span><i style="background:rgba(49,104,170,.21)"></i>Stronger reach</span><span><i style="background:rgba(196,65,51,.17)"></i>Weaker reach</span><span>▲ / ▼ = significant at 95%</span><span>Faded = segment platform users n &lt; 30</span>';viz.appendChild(lg);
-  document.getElementById('panelFootnote').textContent=`Matrix uses the current ${compareOn?('Audience '+platformAudienceKey):'selected audience'} filters. Cell percentages are platform reach within each segment; compare them with the overall reach shown in each column header.`;
+  const lg=document.createElement('div');lg.className='driver-legend';lg.innerHTML='<span><i style="background:rgba(49,104,170,.21)"></i>Stronger reach</span><span><i style="background:rgba(196,65,51,.17)"></i>Weaker reach</span><span>▲ / ▼ = significant at 95%</span><span>Faded = platform-eligible segment n &lt; 50</span>';viz.appendChild(lg);
+  document.getElementById('panelFootnote').textContent=`${platformNewsMode==='overall'?'Columns rank by common-base reach across all selected respondents.':'Columns rank by available-market penetration; platform denominators differ.'} Matrix uses the current ${compareOn?('Audience '+platformAudienceKey):'selected audience'} filters. Hover for users and base; faded cells have platform-eligible segment n<50.`;
 }
 
 const DRIVER_DIMS = [
@@ -2770,7 +2854,7 @@ function render() {
   document.getElementById('panelTitle').style.display = isSnapshot ? 'none' : '';
   document.getElementById('panelDesc').style.display = isSnapshot ? 'none' : '';
   const brandMark=document.getElementById('brandMark');
-  if (brandMark) brandMark.classList.toggle('is-hidden', !(currentSection==='vntd_funnel' || currentSection==='vntd_audience' || currentSection==='vntd_nonaudience' || currentSection==='social_eval' || currentSection==='audience_drivers')); 
+  if (brandMark) brandMark.classList.toggle('show', currentSection==='vntd_funnel' || currentSection==='vntd_audience' || currentSection==='vntd_nonaudience' || currentSection==='social_eval' || currentSection==='audience_drivers');
   const vizArea = document.getElementById('vizArea');
   vizArea.innerHTML = '';
   document.body.classList.toggle('snapshot-view', isSnapshot);
@@ -3187,7 +3271,7 @@ function i18nTranslateText(raw) {
   // Translate reviewed phrases inside dynamic labels while preserving numbers and punctuation.
   const dynamicKeys = ['Selected group','Selected base: n =','Selected base:','Audience 1','Audience 2','Audience A','Audience B','Target A','Target B','Answer n','Base n','All qualified respondents','Completed interviews only','All respondents','all respondents','completes only','Aware of Vietnam Today','Has watched Vietnam Today','Watched within past week','Significance:','A higher','B higher','responses','completes','Base'];
   let out = core;
-  dynamicKeys.forEach(k=>{ if(I18N_VI[k]) out = out.split(k).join(I18N_VI[k]); });
+  dynamicKeys.forEach(k=>{ if(I18N_VI[k]) out = (k==='Base' ? out.replace(/\bBase\b/g, I18N_VI[k]) : out.split(k).join(I18N_VI[k])); });
   // Handle recurrent dynamic explanatory strings that contain live values.
   out = out.replace(/^n = ([\d,.]+) người tham gia, ([\d,.]+) bài hoàn thành$/, 'n = $1 người tham gia, $2 bài hoàn thành');
   out = out.replace(/^Weekend peaks:/, 'Khung giờ nổi bật cuối tuần:');
@@ -3355,33 +3439,8 @@ function applyLanguage(lang) {
 function initLanguageToggle() {
   let saved='en'; try { saved=localStorage.getItem('vntd_lang') || 'en'; } catch(e) {}
   currentLang = saved==='vi' ? 'vi' : 'en';
-  document.querySelectorAll('.lang-btn').forEach(b=>{b.onclick=()=>applyLanguage(b.dataset.lang);});
+  document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>{applyLanguage(b.dataset.lang); if((currentSection==='devices_sources' && currentModule==='platforms')||currentSection==='platform_compare') render();}));
 }
-
-export default function initializeVietnamToday() {
-document.getElementById('toggleBBtn').onclick = () => { compareOn = !compareOn; render(); };
-document.getElementById('screenerToggleBBtn').onclick = () => { screenerCompareOn = !screenerCompareOn; render(); };
-// Reset the exact audience shown in the summary, without touching the other audience.
-// Event delegation persists as summary buttons are recreated after each render.
-const audienceSummary = document.getElementById('audienceSummary');
-  const handleAudienceSummaryClick = (event) => {
-    const button = event.target.closest('[data-reset-audience]');
-    if (!button) return;
-    if (button.dataset.resetAudience === 'A') filterA = defaultFilterState();
-    else if (button.dataset.resetAudience === 'B') filterB = defaultFilterState();
-    else return;
-    render();
-  };
-  audienceSummary.addEventListener('click', handleAudienceSummaryClick);
-
-
-document.getElementById('editAudienceBtn').onclick = () => setFiltersExpanded(!filtersExpanded);
-document.getElementById('copyAToBBtn').onclick = () => {
-  filterB = JSON.parse(JSON.stringify(filterA)); compareOn = true; filtersExpanded = true; render();
-};
-document.querySelectorAll('.quickview').forEach(btn=>{
-  btn.onclick=()=>{ currentSection=btn.dataset.section; currentModule=btn.dataset.module; render(); };
-});
 
 Object.assign(I18N_VI, {
   'Vietnam Focused':'Nhóm tập trung vào Việt Nam',
@@ -3396,6 +3455,10 @@ Object.assign(I18N_VI, {
   'Top 2 Box combines “yes, once or twice” and “yes, several times”; Bottom 2 Box combines “I don’t remember” and “No”.':'Top 2 Box gồm “Có, một hoặc hai lần” và “Có, vài lần”; Bottom 2 Box gồm “Tôi không nhớ” và “Không”.'
 });
 
+Object.assign(I18N_VI, {
+  'News platforms reported by the selected audience. The default ranking uses a common base: all selected respondents. Eligible-market penetration remains available as a separate view.':'Các nền tảng tin tức mà đối tượng khảo sát đã sử dụng. Xếp hạng mặc định sử dụng chung một mẫu số: tất cả người trả lời trong nhóm đã chọn. Có thể xem riêng tỷ lệ sử dụng tại các thị trường phù hợp.'
+});
+// Initialise once after the complete Vietnamese dictionary and dynamic rules.
 
 
 Object.assign(I18N_VI, {
@@ -3453,21 +3516,329 @@ Object.assign(I18N_VI, {
   'Base: Vietnam Today viewers who answered this question':'Số mẫu: khán giả Vietnam Today đã trả lời câu hỏi này',
   'Multi-select; categories can overlap.':'Câu hỏi nhiều lựa chọn; các nhóm có thể trùng lặp.'
 });
+
+// v1527: terminology review for Vietnamese TV, editorial and audience teams.
+Object.assign(I18N_VI, {
+  "Any": "Không giới hạn",
+  "Middle": "Trung bình",
+  "S. Korea": "Hàn Quốc",
+  "Vietnam origin": "Gốc Việt",
+  "Influencer profile": "Vai trò có ảnh hưởng",
+  "Influencer profile (F1)": "Vai trò có ảnh hưởng (F1)",
+  "Audience Profile": "Chân dung khán giả",
+  "Audience mindsets": "Phân khúc theo thái độ khán giả",
+  "Audience mindset": "Phân khúc theo thái độ",
+  "Influential audience": "Nhóm khán giả có vai trò ảnh hưởng",
+  "All influencers": "Tất cả nhóm có vai trò ảnh hưởng",
+  "Influential profiles": "Nhóm có vai trò ảnh hưởng",
+  "Not influencer profile": "Không thuộc nhóm có vai trò ảnh hưởng",
+  "Business decision-makers": "Người ra quyết định trong doanh nghiệp",
+  "Business decision-maker": "Người ra quyết định trong doanh nghiệp",
+  "Government / policy officials": "Cán bộ cơ quan nhà nước / hoạch định chính sách",
+  "Government / policy": "Cơ quan nhà nước / chính sách",
+  "Government/policy official": "Cán bộ cơ quan nhà nước / hoạch định chính sách",
+  "Content creators / media professionals": "Nhà sáng tạo nội dung / người làm truyền thông",
+  "Content creator/media professional": "Nhà sáng tạo nội dung / người làm truyền thông",
+  "Non-influential": "Nhóm không có vai trò ảnh hưởng",
+  "Audience segment": "Phân khúc khán giả",
+  "Audience drivers": "Các yếu tố ảnh hưởng đến hiệu quả Vietnam Today",
+  "Performance drivers": "Phân tích yếu tố ảnh hưởng đến hiệu quả",
+  "Performance matrix": "Ma trận so sánh chỉ số hiệu quả",
+  "Audience dimension": "Đặc điểm phân nhóm khán giả",
+  "Performance measure": "Chỉ số đo lường hiệu quả",
+  "Audience group": "Nhóm khán giả",
+  "Selected audience benchmark": "Mức tham chiếu của nhóm khán giả đang chọn",
+  "Eligible benchmark": "Nhóm tham chiếu đủ điều kiện",
+  "Overall platform reach in selected audience": "Tỷ lệ sử dụng nền tảng trên toàn bộ nhóm đã chọn",
+  "Platform reach vs overall benchmark": "Mức độ sử dụng so với toàn bộ nhóm đã chọn",
+  "Platform reach by segment": "Tỷ lệ sử dụng nền tảng theo phân khúc",
+  "Platform reach comparison matrix": "Ma trận so sánh tỷ lệ sử dụng nền tảng",
+  "Segment reach": "Tỷ lệ sử dụng trong phân khúc",
+  "Stronger reach": "Tỷ lệ sử dụng cao hơn",
+  "Weaker reach": "Tỷ lệ sử dụng thấp hơn",
+  "Platform audience comparison": "So sánh khán giả theo nền tảng",
+  "Reach & platforms": "Kênh tiếp cận & nền tảng",
+  "Where to reach them": "Kênh có thể tiếp cận khán giả",
+  "How to grow reach": "Cách mở rộng độ phủ khán giả",
+  "News sources used": "Nguồn cập nhật tin tức thường dùng",
+  "Devices used": "Thiết bị thường sử dụng",
+  "Regular use (daily+)": "Sử dụng thường xuyên (ít nhất vài lần/tuần)",
+  "How they access their usual program": "Cách truy cập chương trình tin tức thường xem",
+  "TV channel type": "Loại kênh truyền hình theo dõi",
+  "Platforms for news": "Các nền tảng thường dùng để xem tin tức",
+  "News platforms reported by the selected audience. The default ranking uses a common base: all selected respondents. Eligible-market penetration remains available as a separate view.": "Các nền tảng được khán giả trong nhóm đã chọn sử dụng để cập nhật tin tức. Xếp hạng mặc định dựa trên cùng một mẫu số: toàn bộ người trả lời trong nhóm. Có thể chuyển sang chế độ tỷ lệ sử dụng tại các thị trường có nền tảng để đánh giá riêng từng thị trường.",
+  "Devices usually used to watch or listen to news or cultural content.": "Những thiết bị khán giả thường sử dụng để xem hoặc nghe tin tức và nội dung văn hóa.",
+  "How people usually keep up with local and international news.": "Các loại nguồn thông tin khán giả thường dùng để cập nhật tin tức trong nước và quốc tế (có thể chọn nhiều nguồn).",
+  "Share using that source daily or a few times a week, out of the full audience. \"Friends or relatives\" is excluded here: that specific measure was not captured in the source data (frequency of use, unlike whether they use it at all, which is shown in \"News sources used\").": "Tỷ lệ trong toàn bộ nhóm khán giả sử dụng từng nguồn tin hằng ngày hoặc vài lần mỗi tuần. Không hiển thị mục «Bạn bè hoặc người thân» vì khảo sát chỉ ghi nhận có sử dụng nguồn này hay không, không đo tần suất.",
+  "The single way people most often access their usual news program, ranked from most to least common.": "Một phương thức chính mà khán giả sử dụng thường xuyên nhất để tiếp cận chương trình tin tức quen thuộc; các phương thức được xếp theo mức độ phổ biến.",
+  "Types of TV channels usually watched for international news.": "Những loại kênh truyền hình khán giả thường xem để theo dõi tin tức quốc tế (có thể chọn nhiều loại).",
+  "Online platforms people get most of their news content from. Each platform is rebased to respondents in markets where that platform is available in the study.": "Các nền tảng trực tuyến khán giả dùng để tiếp cận tin tức. Có thể xếp hạng theo tỷ lệ sử dụng trên toàn bộ nhóm đã chọn hoặc theo tỷ lệ trong các thị trường có nền tảng; hai cách tính có mẫu số khác nhau.",
+  "Smartphone": "Điện thoại thông minh",
+  "Tablet": "Máy tính bảng",
+  "Radio": "Đài phát thanh",
+  "Content interests": "Chủ đề nội dung được quan tâm",
+  "Geographic interests": "Mối quan tâm theo khu vực và quốc gia",
+  "Vietnam news reach & sentiment": "Mức độ tiếp xúc và sắc thái tin tức về Việt Nam",
+  "Vietnam news reach": "Mức độ tiếp xúc với tin tức về Việt Nam",
+  "Sentiment of Vietnam news": "Sắc thái tin tức về Việt Nam",
+  "Channel awareness": "Mức độ nhận biết kênh truyền hình",
+  "Channels Awareness": "Mức độ nhận biết các kênh tin tức quốc tế",
+  "Current viewers": "Khán giả đã xem Vietnam Today",
+  "Growth opportunities": "Cơ hội phát triển khán giả",
+  "Content & format attitudes": "Thái độ đối với nội dung và định dạng chương trình",
+  "Formats & language": "Định dạng chương trình & ngôn ngữ",
+  "Viewing moments": "Khung giờ xem",
+  "TV time | weekdays": "Khung giờ xem TV | ngày thường",
+  "TV time | weekends": "Khung giờ xem TV | cuối tuần",
+  "View of Vietnam for business": "Đánh giá sức hấp dẫn của Việt Nam đối với kinh doanh",
+  "Business content wanted": "Nội dung kinh doanh được quan tâm",
+  "Social post evaluation": "Đánh giá nội dung đăng trên mạng xã hội",
+  "Interest after exposure": "Mức độ quan tâm sau khi xem nội dung thử nghiệm",
+  "All respondents": "Tất cả người trả lời",
+  "Completed interviews only": "Chỉ những bài phỏng vấn hoàn thành hợp lệ",
+  "All qualified respondents": "Tất cả người trả lời đáp ứng tiêu chí sàng lọc",
+  "Edit audience": "Chỉnh bộ lọc khán giả",
+  "Hide audience filters": "Ẩn bộ lọc khán giả",
+  "Audience A": "Nhóm khán giả A",
+  "Audience B": "Nhóm khán giả B",
+  "Audience 1": "Nhóm khán giả 1",
+  "Audience 2": "Nhóm khán giả 2",
+  "Selected base": "Cỡ mẫu đã chọn",
+  "Selected group": "Nhóm đang phân tích",
+  "Eligible base": "Cỡ mẫu đủ điều kiện",
+  "Answer n": "Số người chọn",
+  "Base n": "Cỡ mẫu",
+  "Index": "Chỉ số so sánh",
+  "Net": "Chỉ số ròng",
+  "Index 100": "Chỉ số 100",
+  "Vietnam origin (born/family)": "Có gốc Việt (bản thân hoặc gia đình)",
+  "Would watch Vietnam Today": "Sẵn sàng xem Vietnam Today",
+  "Willing to watch Vietnam Today": "Có ý định xem Vietnam Today",
+  "Watched within past week": "Đã xem Vietnam Today trong 7 ngày qua",
+  "Has watched Vietnam Today": "Đã từng xem Vietnam Today",
+  "Viewer population": "Nhóm người đã xem",
+  "All viewers": "Tất cả người đã từng xem",
+  "Recent viewers": "Người đã xem trong 7 ngày qua",
+  "Who are Vietnam Today viewers?": "Chân dung khán giả đã xem Vietnam Today",
+  "Where viewers have seen Vietnam Today": "Những kênh và nền tảng khán giả đã xem Vietnam Today",
+  "Detailed platforms": "Chi tiết từng nền tảng",
+  "Channel groups": "Nhóm kênh phân phối",
+  "TV / channel distribution": "Kênh phân phối trên truyền hình",
+  "Vietnam Today / VTV-owned digital": "Nền tảng số do Vietnam Today / VTV sở hữu",
+  "Social / video platforms": "Mạng xã hội / nền tảng video",
+  "Platform audiences overlap because respondents could select more than one platform.": "Một khán giả có thể sử dụng nhiều nền tảng, vì vậy các nhóm người dùng và tỷ lệ phần trăm có thể trùng lặp.",
+  "Each row shows platform reach within that segment.": "Mỗi hàng thể hiện tỷ lệ sử dụng nền tảng trong từng phân khúc khán giả.",
+  "Each cell shows the share of that audience segment using the platform. This matrix compares individual platforms reported as sources for news content; platform audiences overlap.": "Mỗi ô thể hiện tỷ lệ khán giả trong phân khúc sử dụng nền tảng để cập nhật tin tức. Các nhóm người dùng có thể trùng lặp vì mỗi người được chọn nhiều nền tảng.",
+  "Platform": "Nền tảng",
+  "Reach across full selected audience": "Tỷ lệ sử dụng trên toàn bộ nhóm đã chọn",
+  "Comparable overall reach:": "Tỷ lệ sử dụng (mẫu số chung):",
+  "Faded = platform-eligible segment n < 50": "Ô mờ: cỡ mẫu đủ điều kiện của phân khúc dưới 50",
+  "Average number of time-of-day slots watched in (out of 9, a usage-intensity proxy since there is no direct \"hours watched\" question)": "Số khung giờ trung bình có xem (trong tổng số 9 khung giờ). Đây chỉ là chỉ báo về mức độ thường xuyên xem, không phải tổng số giờ xem.",
+  "Share aware of each international channel, at least by name. Where a channel has a home market in the study, that domestic market is excluded from its benchmark base.": "Tỷ lệ khán giả nhận biết từng kênh tin tức quốc tế, ít nhất là biết tên. Nếu quốc gia xuất xứ của kênh thuộc các thị trường khảo sát thì loại thị trường đó khỏi mẫu số để so sánh mức độ nhận biết quốc tế.",
+  "Follow the conversion from awareness to ever watched and recent viewing, with stage-to-stage conversion and audience profiling.": "Theo dõi các bước chuyển đổi từ biết đến Vietnam Today, đã từng xem và đã xem trong 7 ngày qua; mỗi bước có tỷ lệ chuyển đổi và chân dung khán giả riêng.",
+  "Somewhat": "Ở mức độ vừa phải",
+  "Market": "Thị trường",
+  "Final complete": "Bài hoàn thành hợp lệ",
+  "Incidence %": "Tỷ lệ đạt sàng lọc (%)",
+  "Vietnamese artisans recreate historical heritage designs": "Nghệ nhân Việt Nam tái hiện hoa văn di sản truyền thống",
+  "Data value in a digital economy": "Giá trị dữ liệu trong nền kinh tế số",
+  "Top 2 Box": "Hai mức cao nhất (Top 2 Box)",
+  "Neither agree nor disagree": "Không đồng ý cũng không phản đối",
+  "Not familiar enough to say": "Chưa đủ hiểu biết để đánh giá",
+  "Analysis uses the current selected audience filters. Small eligible bases should be read cautiously.": "Phân tích sử dụng bộ lọc khán giả hiện tại. Cần thận trọng khi diễn giải kết quả của các nhóm có cỡ mẫu đủ điều kiện nhỏ.",
+  "▲ / ▼ = significant at 95%": "▲ / ▼: chênh lệch có ý nghĩa thống kê ở mức tin cậy 95%",
+  "Columns are sorted by reported reach across the full selected audience (common denominator). Each cell uses the full audience segment as its base; platform availability varies by market. Platform users overlap.": "Các cột được sắp theo tỷ lệ sử dụng nền tảng trên toàn bộ nhóm khán giả đã chọn (mẫu số chung). Mỗi ô tính trên toàn bộ phân khúc; phạm vi có mặt của nền tảng khác nhau giữa các thị trường. Người dùng các nền tảng có thể trùng lặp.",
+  "Columns rank by common-base reach across all selected respondents. Matrix uses the current selected audience filters. Hover for users and base; faded cells have platform-eligible segment n<50.": "Các cột được xếp hạng theo tỷ lệ sử dụng nền tảng trên toàn bộ nhóm người trả lời đã chọn. Ma trận tuân theo bộ lọc hiện tại. Di chuột để xem số người dùng và cỡ mẫu; các ô mờ có dưới 50 người đủ điều kiện sử dụng nền tảng.",
+  "Matrix uses the current selected audience filters. Different performance measures have different eligible bases.": "Ma trận sử dụng các bộ lọc khán giả hiện tại. Mỗi chỉ số hiệu quả có thể có cỡ mẫu trả lời đủ điều kiện khác nhau.",
+  "Question base: Vietnam Today viewers · n=342. Each detailed route uses only viewers in markets where it operates; channel-family bases follow the markets where at least one route in that family is available. Multi-select; categories can overlap.": "Cỡ mẫu câu hỏi: 342 người từng xem Vietnam Today. Ở chế độ chi tiết, mỗi kênh/nền tảng chỉ tính những người xem tại thị trường có kênh/nền tảng đó. Mẫu số của từng nhóm kênh gồm các thị trường có ít nhất một phương thức phân phối tương ứng. Câu hỏi cho phép chọn nhiều đáp án nên tỷ lệ có thể trùng lặp.",
+  "Profile base: 342 viewers · benchmark: 2.711 respondents in the selected audience.": "Mẫu chân dung: 342 người đã từng xem · mẫu tham chiếu: 2.711 người trả lời trong nhóm đã chọn.",
+  "The single way people most often access their usual news program.": "Phương thức chính khán giả dùng để tiếp cận chương trình tin tức thường xem.",
+  "Prioritise": "Ưu tiên",
+  "for distribution, lead with": "về phân phối, hãy ưu tiên",
+  "content, and package it primarily as": "về nội dung, chủ yếu thể hiện dưới dạng",
+  "Refresh audience": "Cập nhật nhóm khán giả",
+  "Reset to everyone": "Đặt lại: toàn bộ khán giả",
+  "Reset Audience 1": "Đặt lại nhóm khán giả 1",
+  "Reset Audience 2": "Đặt lại nhóm khán giả 2"
+});
+
+// v1527: translate dynamic labels and tooltips even when they contain live counts/percentages.
+const _v1527BaseTranslate = i18nTranslateText;
+i18nTranslateText = function(raw) {
+  if (currentLang !== 'vi' || raw === null || raw === undefined) return raw;
+  let result = String(_v1527BaseTranslate(raw));
+  const exact = I18N_VI[String(raw).trim()];
+  if (exact) return String(raw).replace(String(raw).trim(), exact);
+  // Exact long sentences are handled by I18N_VI above. The patterns below preserve numbers.
+  const patterns = [
+    [/^([\d.,]+)\s*viewers\s*·\s*benchmark:\s*([\d.,]+) respondents in the selected audience\.?/i, '$1 người đã xem · mẫu tham chiếu: $2 người trong nhóm đã chọn.'],
+    [/^Question base: Vietnam Today viewers\s*·\s*n=([\d.,]+)\./i, 'Cỡ mẫu câu hỏi: $1 người đã xem Vietnam Today.'],
+    [/^(.+?)\s*·\s*users n=([\d.,]+)\s*·\s*total n=([\d.,]+)\s*·\s*platform-eligible n=([\d.,]+)$/i, '$1 · Số người dùng: $2 · Cỡ mẫu chung: $3 · Cỡ mẫu tại thị trường có nền tảng: $4'],
+    [/^(.+?): ([\d.,]+)% overall audience reach; users n=([\d.,]+); base n=([\d.,]+); platform-eligible n=([\d.,]+)$/i, '$1: tỷ lệ sử dụng trên toàn nhóm $2%; số người dùng $3; cỡ mẫu chung $4; cỡ mẫu thị trường có nền tảng $5'],
+    [/^(.+?)\s*·\s*(.+?): ([\d.,]+)% segment reach; overall benchmark ([\d.,]+)%; index ([\d.,]+); users n=([\d.,]+); segment base n=([\d.,]+); platform-eligible n=([\d.,]+)$/i, '$1 · $2: tỷ lệ sử dụng trong phân khúc $3%; tỷ lệ chung $4%; chỉ số so sánh $5; số người dùng $6; cỡ mẫu phân khúc $7; số đủ điều kiện tại thị trường có nền tảng $8'],
+    [/^(.+?): ([\d.,]+)% use (.+?); overall selected-audience reach ([\d.,]+)%; index ([\d.,]+); users n=([\d.,]+); segment base n=([\d.,]+); platform-eligible n=([\d.,]+)$/i, '$1: $2% dùng $3; tỷ lệ trên toàn nhóm đã chọn $4%; chỉ số so sánh $5; số người dùng $6; cỡ mẫu phân khúc $7; cỡ mẫu thị trường có nền tảng $8'],
+    [/^(.+?): ([\d.,]+)%; benchmark ([\d.,]+)%; index ([\d.,]+); eligible n=([\d.,]+)$/i, '$1: $2%; mức tham chiếu $3%; chỉ số so sánh $4; cỡ mẫu đủ điều kiện $5'],
+    [/^Overall ([\d.,]+)%\s*·\s*n=([\d.,]+)$/i, 'Toàn bộ nhóm: $1% · n=$2'],
+    [/^Benchmark ([\d.,]+)%\s*·\s*n=([\d.,]+)$/i, 'Mức tham chiếu: $1% · n=$2'],
+    [/^([\w’\s/-]+): ([\d.,]+)%$/i, (str,label,num)=>I18N_VI[label] ? `${I18N_VI[label]}: ${num}%` : str],
+    [/^idx\s*(\d+)\s*([▲▼]?)$/i, 'Chỉ số $1 $2'],
+    [/^((?:.+?))\s*·\s*Recent viewer \(past week\):/i, '$1 · Người đã xem trong 7 ngày qua:'],
+  ];
+  for (const [pattern,replacement] of patterns) {
+    if (pattern.test(result)) { result=result.replace(pattern,replacement); break; }
+  }
+  // Fragments in descriptions, mouseover details and interpretative notes.
+  const phrases = [
+    ['each segment percentage is platform users divided by everyone in that segment, including countries where the platform was not asked. Index 100 matches the overall selected-audience reach; geography and platform availability affect the index. Switch to eligible-market penetration to study local usage.', 'tỷ lệ của mỗi phân khúc được tính bằng số người dùng nền tảng chia cho toàn bộ người trong phân khúc, kể cả các thị trường không được hỏi về nền tảng đó. Chỉ số 100 nghĩa là tỷ lệ bằng mức chung của nhóm đã chọn. Vị trí địa lý và phạm vi có mặt của nền tảng có thể ảnh hưởng đến chỉ số. Chuyển sang tỷ lệ sử dụng trong thị trường có nền tảng để xem thói quen tại địa phương.'],
+    ['= platform reach in the segment matches overall selected-audience reach. Higher values show stronger reach; lower values show weaker reach. Hover a column header for the overall platform reach.', '= tỷ lệ sử dụng nền tảng trong phân khúc bằng tỷ lệ chung của nhóm đã chọn. Giá trị trên 100 cho thấy tỷ lệ cao hơn; dưới 100 là thấp hơn. Di chuột lên đầu cột để xem tỷ lệ sử dụng chung.'],
+    ['= same as the selected-audience benchmark. Above 100 = more likely; below 100 = less likely. ▲ / ▼ indicates a statistically significant difference from the rest of the selected audience at 95% confidence. Click a result to profile the people behind it.', '= bằng mức tham chiếu của nhóm đã chọn. Trên 100 là khả năng cao hơn; dưới 100 là thấp hơn. ▲ / ▼ thể hiện chênh lệch có ý nghĩa thống kê ở mức tin cậy 95% so với phần còn lại của nhóm đã chọn. Nhấp vào kết quả để xem chân dung nhóm người tương ứng.'],
+    ['compares the viewer profile with the selected-audience benchmark (100 = same profile; above 100 = over-represented; below 100 = under-represented). ▲ / ▼ indicates a statistically significant difference at 95% confidence.', 'so sánh chân dung người đã xem với nhóm khán giả tham chiếu (100 = tương đương; trên 100 = xuất hiện nhiều hơn; dưới 100 = xuất hiện ít hơn). ▲ / ▼ cho biết chênh lệch có ý nghĩa thống kê ở mức tin cậy 95%.'],
+    ['compares each group with the selected audience. Hover or click any cell for the raw percentage, base and demographic profile.', 'so sánh từng nhóm với toàn bộ khán giả đang chọn. Di chuột hoặc nhấp vào ô để xem tỷ lệ, cỡ mẫu và chân dung nhân khẩu học.'],
+    ['and for', 'và đối với'],
+    ['. For TV scheduling, the strongest weekday window in this audience is', '. Để sắp lịch phát sóng, khung giờ nổi bật nhất trong ngày thường của nhóm này là'],
+    ['. Use the discovery and growth blocks above to shape acquisition activity rather than relying on channel awareness alone.', '. Nên xem thêm phần khám phá nội dung và cơ hội tăng trưởng để lên kế hoạch thu hút khán giả mới, thay vì chỉ dựa vào mức độ nhận biết kênh.'],
+    ['▲ / ▼ = significant at 95%', '▲ / ▼: chênh lệch có ý nghĩa thống kê ở mức tin cậy 95%'],
+  ];
+  for (const [en,vi] of phrases) if (result.includes(en)) result=result.split(en).join(vi);
+  // Small conventional chart labels.
+  if (result==='Index 100') result='Chỉ số 100';
+  if (result==='Investor') result='Nhà đầu tư';
+  // Translate dynamic footnotes and tooltips that combine labels and live base sizes.
+  const finalFragments = [
+    ['Số mẫu | Total · tất cả người tham gia.', 'Cỡ mẫu: toàn bộ người tham gia sàng lọc.'],
+    ['Số mẫu: ', 'Cỡ mẫu: '],
+    ['Click any bar to see its demographic profile below.', 'Nhấp vào một thanh để xem chân dung nhân khẩu học của nhóm tương ứng bên dưới.'],
+    ['Click a segment of any bar to see its demographic profile below.', 'Nhấp vào từng phần của biểu đồ thanh để xem chân dung nhân khẩu học của nhóm đó bên dưới.'],
+    ['Click any segment to see its demographic profile below.', 'Nhấp vào một phân khúc để xem chân dung nhân khẩu học bên dưới.'],
+    ['Click any response segment, Top 2 Box or Bottom 2 Box to inspect its demographic profile.', 'Nhấp vào mức trả lời hoặc nhóm hai mức cao nhất/thấp nhất để xem chân dung nhân khẩu học.'],
+    ['“Not familiar enough to say” is shown separately and remains in the question base.', 'Lựa chọn «Chưa đủ hiểu biết để đánh giá» được hiển thị riêng và vẫn nằm trong mẫu số của câu hỏi.'],
+    ['Asked only of people who watch Vietnam Today.', 'Chỉ hỏi những người đã xem Vietnam Today.'],
+    ['(small base, read as directional)', '(cỡ mẫu nhỏ, chỉ nên tham khảo xu hướng)'],
+    ['Total người tham gia', 'Tổng số người tham gia'],
+    ['Đang hiển thị everyone, across all top-pick countries.', 'Đang hiển thị toàn bộ người trả lời, trên tất cả các quốc gia được lựa chọn ưu tiên hàng đầu.'],
+    ['All figures are descriptive percentages within the selected audience.', 'Các số liệu là tỷ lệ phần trăm mô tả trong nhóm khán giả đã chọn.'],
+    ['Số mẫus vary where questions were asked only to eligible respondents;', 'Cỡ mẫu khác nhau ở các câu hỏi chỉ dành cho nhóm đủ điều kiện;'],
+    ['Bases vary where questions were asked only to eligible respondents;', 'Cỡ mẫu khác nhau ở các câu hỏi chỉ dành cho nhóm đủ điều kiện;'],
+    ['the barrier block explicitly combines items from different eligible subgroups.', 'phần rào cản tập hợp các kết quả của những nhóm đối tượng đủ điều kiện khác nhau.'],
+    ['Common full-audience base:', 'Mẫu số chung của toàn bộ nhóm khán giả:'],
+    ['YouTube reported reach', 'Tỷ lệ sử dụng YouTube được ghi nhận'],
+    ['Each segment uses its entire selected base, including unavailable markets.', 'Mỗi phân khúc tính trên toàn bộ số người đã chọn, kể cả các thị trường không hỏi nền tảng đó.'],
+    ['Multi-select người tham gia can overlap.', 'Câu hỏi chọn nhiều đáp án nên các nhóm người dùng có thể trùng lặp.'],
+    ['eligible n=', 'cỡ mẫu đủ điều kiện: '],
+    ['platform-eligible n=', 'số người tại thị trường có nền tảng: '],
+    ['Profile base:', 'Cỡ mẫu chân dung:'],
+    ['respondents in the selected audience.', 'người trả lời trong nhóm đã chọn.'],
+    ['viewers · benchmark:', 'người đã xem · mẫu tham chiếu:'],
+    ['Viewers · benchmark:', 'người đã xem · mẫu tham chiếu:'],
+    ['Does not usually watch TV on weekdays', 'Thường không xem TV vào ngày thường'],
+    ['Does not usually watch TV on weekends', 'Thường không xem TV vào cuối tuần'],
+  ];
+  for (const [en,vi] of finalFragments) if (result.includes(en)) result=result.split(en).join(vi);
+  const countryLabels = { 'Australia':'Úc', 'Canada':'Canada', 'China':'Trung Quốc', 'France':'Pháp', 'India':'Ấn Độ', 'Singapore':'Singapore', 'South Korea':'Hàn Quốc', 'United Kingdom':'Vương quốc Anh', 'United States':'Hoa Kỳ' };
+  const outcomeLabels = {
+    'Recent viewer (past week)':'Đã xem trong 7 ngày qua',
+    'Would continue watching':'Có ý định tiếp tục xem',
+    'Would recommend (NPS promoters)':'Sẵn sàng giới thiệu (nhóm NPS 9–10 điểm)',
+    'Would watch (eligible non-audience)':'Có ý định xem (nhóm đủ điều kiện)'
+  };
+  result = result.replace(/^(.+?) · (Recent viewer \(past week\)|Would continue watching|Would recommend \(NPS promoters\)|Would watch \(eligible non-audience\)): ([\d.]+)%; mức tham chiếu ([\d.]+)%; chỉ số so sánh ([\d.]+); cỡ mẫu đủ điều kiện ([\d.,]+)$/, (all,c,metric,pct,bench,idx,n) => `${countryLabels[c]||c} · ${outcomeLabels[metric]||metric}: ${pct}%; mức tham chiếu ${bench}%; chỉ số so sánh ${idx}; cỡ mẫu đủ điều kiện ${n}`);
+  result = result.replace(/^([\w \-/]+) · (Recent viewer \(past week\)|Would continue watching|Would recommend \(NPS promoters\)|Would watch \(eligible non-audience\)):/, (all,c,metric)=>`${countryLabels[c]||c} · ${outcomeLabels[metric]||metric}:`);
+  return result;
+};
+
+// Additional broadcast time-slot translations (24-hour convention).
+Object.assign(I18N_VI, {"1–5AM": "01:00–05:00", "5–8AM": "05:00–08:00", "8–11AM": "08:00–11:00", "11AM–2PM": "11:00–14:00", "2–5PM": "14:00–17:00", "5–7PM": "17:00–19:00", "7–9PM": "19:00–21:00", "9–11PM": "21:00–23:00", "11PM–1AM": "23:00–01:00", "idx": "Chỉ số", "NPS": "NPS", "Incidence": "Tỷ lệ đạt sàng lọc"});
+
+// v1527 completeness: market names and remaining analysis labels.
+Object.assign(I18N_VI, {
+  "Australia": "Úc",
+  "China": "Trung Quốc",
+  "France": "Pháp",
+  "India": "Ấn Độ",
+  "Japan": "Nhật Bản",
+  "South Korea": "Hàn Quốc",
+  "United Kingdom": "Vương quốc Anh",
+  "United States": "Hoa Kỳ",
+  "Poland": "Ba Lan",
+  "Thailand": "Thái Lan",
+  "Vietnam": "Việt Nam",
+  "Total respondents": "Tổng số người tham gia",
+  "Bases": "Cỡ mẫu",
+  "Recent viewer (past week)": "Đã xem trong 7 ngày qua",
+  "Would continue watching": "Có ý định tiếp tục xem",
+  "Would recommend (NPS promoters)": "Sẵn sàng giới thiệu (nhóm đánh giá 9–10 điểm)",
+  "Would watch (eligible non-audience)": "Có ý định xem (nhóm đủ điều kiện)",
+  "Does not usually watch TV on weekdays": "Thường không xem TV vào ngày thường",
+  "Does not usually watch TV on weekends": "Thường không xem TV vào cuối tuần",
+  "All figures are descriptive percentages within the selected audience. Bases vary where questions were asked only to eligible respondents; the barrier block explicitly combines items from different eligible subgroups.": "Tất cả số liệu là tỷ lệ phần trăm mô tả trong nhóm khán giả đã chọn. Cỡ mẫu có thể khác nhau nếu câu hỏi chỉ được đặt cho những người đủ điều kiện; phần rào cản bao gồm các câu hỏi dành cho những nhóm đủ điều kiện khác nhau.",
+  "Common full-audience base:": "Mẫu số chung của toàn bộ nhóm khán giả:"
+});
+
+export default function initializeVietnamToday() {
+  document.getElementById('toggleBBtn').onclick = () => { compareOn = !compareOn; render(); };
+  document.getElementById('screenerToggleBBtn').onclick = () => { screenerCompareOn = !screenerCompareOn; render(); };
+  // Reset the exact audience shown in the summary, without touching the other audience.
+  // Event delegation persists as summary buttons are recreated after each render.
+  const audienceSummary = document.getElementById('audienceSummary');
+  const handleAudienceSummaryClick = (event) => {
+    const button = event.target.closest('[data-reset-audience]');
+    if (!button) return;
+    if (button.dataset.resetAudience === 'A') filterA = defaultFilterState();
+    else if (button.dataset.resetAudience === 'B') filterB = defaultFilterState();
+    else return;
+    render();
+  };
+  audienceSummary.addEventListener('click', handleAudienceSummaryClick);
+
+  document.getElementById('editAudienceBtn').onclick = () => setFiltersExpanded(!filtersExpanded);
+  document.getElementById('copyAToBBtn').onclick = () => {
+    filterB = JSON.parse(JSON.stringify(filterA)); compareOn = true; filtersExpanded = true; render();
+  };
+  document.querySelectorAll('.quickview').forEach(btn => {
+    btn.onclick = () => { currentSection = btn.dataset.section; currentModule = btn.dataset.module; render(); };
+  });
+
   initLanguageToggle();
   render();
 
+  (function(){
+ const openBtn=document.getElementById('mobileMenuBtn');
+ const closeBtn=document.getElementById('mobileNavClose');
+ const backdrop=document.getElementById('mobileNavBackdrop');
+ const navList=document.getElementById('navList');
+ const hint=document.getElementById('mobileTabHint');
+ function closeMenu(){document.body.classList.remove('mobile-nav-open');openBtn.setAttribute('aria-expanded','false');}
+ function openMenu(){document.body.classList.add('mobile-nav-open');openBtn.setAttribute('aria-expanded','true');closeBtn.focus();}
+ function syncLabels(){
+   const vi=document.documentElement.lang==='vi';
+   openBtn.setAttribute('aria-label',vi?'Mở danh mục dashboard':'Open dashboard menu');
+   closeBtn.setAttribute('aria-label',vi?'Đóng danh mục':'Close navigation');
+   if(hint)hint.textContent=vi?'Vuốt ngang để xem thêm các mục phân tích ›':'Swipe across sub-menus to explore ›';
+ }
+ openBtn.addEventListener('click',()=>document.body.classList.contains('mobile-nav-open')?closeMenu():openMenu());
+ closeBtn.addEventListener('click',()=>{closeMenu();openBtn.focus();});
+ backdrop.addEventListener('click',closeMenu);
+ navList.addEventListener('click',e=>{if(e.target.closest('.navitem'))closeMenu();});
+ navList.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.navitem')){e.preventDefault();e.target.closest('.navitem').click();}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mobile-nav-open')){closeMenu();openBtn.focus();}});
+ document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setTimeout(syncLabels,0)));
+ const oldBuildNav=typeof buildNav==='function'?buildNav:null;
+ if(oldBuildNav){buildNav=function(){oldBuildNav();navList.querySelectorAll('.navitem').forEach(n=>{n.setAttribute('role','button');n.tabIndex=0;});};buildNav();}
+ const screenQuery=window.matchMedia('(min-width:901px)');
+ const onWide=e=>{if(e.matches)closeMenu();};
+ if(screenQuery.addEventListener)screenQuery.addEventListener('change',onWide);
+ else if(screenQuery.addListener)screenQuery.addListener(onWide);
+  syncLabels();
+ })();
+
   return () => {
     audienceSummary.removeEventListener('click', handleAudienceSummaryClick);
-    document.querySelectorAll('.lang-btn').forEach((button) => {
-      button.onclick = null;
-    });
-    ['toggleBBtn', 'screenerToggleBBtn', 'editAudienceBtn', 'copyAToBBtn'].forEach((id) => {
+    document.body.classList.remove('snapshot-view', 'mobile-nav-open');
+    document.querySelectorAll('.lang-btn').forEach((button) => { button.onclick = null; });
+    ['toggleBBtn', 'screenerToggleBBtn', 'editAudienceBtn', 'copyAToBBtn', 'mobileMenuBtn', 'mobileNavClose'].forEach((id) => {
       const button = document.getElementById(id);
       if (button) button.onclick = null;
     });
-    document.querySelectorAll('.quickview').forEach((button) => {
-      button.onclick = null;
-    });
-    document.body.classList.remove('snapshot-view');
+    document.querySelectorAll('.quickview').forEach((button) => { button.onclick = null; });
   };
 }

@@ -25,6 +25,9 @@ const CARD_THEMES = [
     hoverShadow: "hover:shadow-[0_14px_34px_-10px_rgba(32,167,201,0.28)]",
     btnHover:
       "group-hover:bg-gradient-to-r group-hover:from-[#20A7C9] group-hover:to-[#2fc4c6] group-hover:text-white group-hover:border-transparent",
+    descBtn:
+      "border-[#20A7C9]/35 bg-[#20A7C9]/10 text-[#20A7C9] dark:border-[#5bd6d8]/35 dark:bg-[#21b8b8]/15 dark:text-[#5bd6d8] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#20A7C9] group-hover/desc:to-[#2fc4c6] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(32,167,201,0.55)]",
+    descTooltipBorder: "border-[#20A7C9]/40 dark:border-[#5bd6d8]/40",
   },
   {
     name: "purple",
@@ -39,6 +42,9 @@ const CARD_THEMES = [
     hoverShadow: "hover:shadow-[0_14px_34px_-10px_rgba(115,103,240,0.28)]",
     btnHover:
       "group-hover:bg-gradient-to-r group-hover:from-[#7367f0] group-hover:to-[#9e95f5] group-hover:text-white group-hover:border-transparent",
+    descBtn:
+      "border-[#7367f0]/35 bg-[#7367f0]/10 text-[#7367f0] dark:border-[#a59ff8]/35 dark:bg-[#7367f0]/15 dark:text-[#a59ff8] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#7367f0] group-hover/desc:to-[#9e95f5] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(115,103,240,0.55)]",
+    descTooltipBorder: "border-[#7367f0]/40 dark:border-[#a59ff8]/40",
   },
   {
     name: "orange",
@@ -53,6 +59,9 @@ const CARD_THEMES = [
     hoverShadow: "hover:shadow-[0_14px_34px_-10px_rgba(242,153,74,0.28)]",
     btnHover:
       "group-hover:bg-gradient-to-r group-hover:from-[#f2994a] group-hover:to-[#f7b731] group-hover:text-white group-hover:border-transparent",
+    descBtn:
+      "border-[#f2994a]/35 bg-[#f2994a]/10 text-[#f2994a] dark:border-[#f6b26b]/35 dark:bg-[#f2994a]/15 dark:text-[#f6b26b] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#f2994a] group-hover/desc:to-[#f7b731] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(242,153,74,0.55)]",
+    descTooltipBorder: "border-[#f2994a]/40 dark:border-[#f6b26b]/40",
   },
   {
     name: "coral",
@@ -67,6 +76,9 @@ const CARD_THEMES = [
     hoverShadow: "hover:shadow-[0_14px_34px_-10px_rgba(235,87,87,0.28)]",
     btnHover:
       "group-hover:bg-gradient-to-r group-hover:from-[#eb5757] group-hover:to-[#ff7676] group-hover:text-white group-hover:border-transparent",
+    descBtn:
+      "border-[#eb5757]/35 bg-[#eb5757]/10 text-[#eb5757] dark:border-[#ff8585]/35 dark:bg-[#eb5757]/15 dark:text-[#ff8585] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#eb5757] group-hover/desc:to-[#ff7676] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(235,87,87,0.55)]",
+    descTooltipBorder: "border-[#eb5757]/40 dark:border-[#ff8585]/40",
   },
   {
     name: "emerald",
@@ -81,6 +93,9 @@ const CARD_THEMES = [
     hoverShadow: "hover:shadow-[0_14px_34px_-10px_rgba(12,183,169,0.28)]",
     btnHover:
       "group-hover:bg-gradient-to-r group-hover:from-[#0cb7a9] group-hover:to-[#2ed8b6] group-hover:text-white group-hover:border-transparent",
+    descBtn:
+      "border-[#0cb7a9]/35 bg-[#0cb7a9]/10 text-[#0cb7a9] dark:border-[#2ed8b6]/35 dark:bg-[#0cb7a9]/15 dark:text-[#2ed8b6] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#0cb7a9] group-hover/desc:to-[#2ed8b6] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(12,183,169,0.55)]",
+    descTooltipBorder: "border-[#0cb7a9]/40 dark:border-[#2ed8b6]/40",
   },
 ];
 
@@ -99,6 +114,9 @@ const DEFAULT_CARD_THEME = {
   hoverShadow: "",
   btnHover:
     "group-hover:bg-gradient-to-r group-hover:from-[#f59e0b] group-hover:to-[#ffd04c] group-hover:text-black group-hover:border-transparent group-hover:shadow-[0_0_20px_rgba(255,208,76,0.7)]",
+  descBtn:
+    "border-[#ffd04c]/70 bg-[#ffd04c]/20 text-[#d97706] dark:bg-[#ffd04c]/25 dark:text-[#ffd04c] shadow-[0_0_10px_rgba(255,208,76,0.4)] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#f59e0b] group-hover/desc:to-[#ffd04c] group-hover/desc:text-black group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_16px_rgba(255,208,76,0.75)]",
+  descTooltipBorder: "border-[#ffd04c]/70 dark:border-[#ffd04c]/60",
 };
 
 const CHART_ICONS = [
@@ -197,6 +215,76 @@ function getSlugLabel(item) {
       .toUpperCase();
   }
   return "ANALYTICS";
+}
+
+function DashboardDescription({ dashboardId, description, theme }) {
+  if (!description) return null;
+
+  return (
+    <span
+      title=""
+      className="group/desc relative inline-flex shrink-0 z-30 hover:z-50 focus-within:z-50"
+    >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        aria-label={`Mô tả: ${description}`}
+        aria-describedby={`dashboard-description-${dashboardId}`}
+        className={`inline-flex w-5.5 h-5.5 max-lg:w-5 max-lg:h-5 max-md:w-4.5 max-md:h-4.5 items-center justify-center rounded-full border backdrop-blur-xs transition-all duration-300 ease-out cursor-pointer group-hover/desc:scale-110 active:scale-95 ${theme.descBtn}`}
+      >
+        <svg
+          className="w-3.5 h-3.5 max-lg:w-3 max-lg:h-3 max-md:w-2.5 max-md:h-2.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+          <path d="M12 17h.01" />
+        </svg>
+      </button>
+
+      <span
+        id={`dashboard-description-${dashboardId}`}
+        role="tooltip"
+        className="pointer-events-none opacity-0 invisible group-hover/desc:pointer-events-auto group-hover/desc:opacity-100 group-hover/desc:visible group-focus-within/desc:pointer-events-auto group-focus-within/desc:opacity-100 group-focus-within/desc:visible transition-opacity duration-200 ease-out absolute left-1/2 -translate-x-1/2 bottom-full pb-3 max-lg:pb-2.5 max-md:pb-2 w-66 max-lg:w-60 max-md:w-56 max-w-[calc(100vw-2.5rem)] z-50"
+      >
+        <span
+          className={`relative block origin-bottom translate-y-2 scale-95 group-hover/desc:translate-y-0 group-hover/desc:scale-100 group-focus-within/desc:translate-y-0 group-focus-within/desc:scale-100 transition-transform duration-200 ease-out rounded-xl max-lg:rounded-lg max-md:rounded-lg border ${theme.descTooltipBorder} bg-background-light dark:bg-background-chart-dark shadow-[0_14px_34px_-8px_rgba(0,0,0,0.22)] dark:shadow-[0_16px_38px_-8px_rgba(0,0,0,0.65)]`}
+        >
+          <span className="block overflow-hidden rounded-xl max-lg:rounded-lg max-md:rounded-lg">
+            <span
+              className={`block h-1 max-lg:h-0.75 max-md:h-0.5 w-full bg-gradient-to-r ${theme.bar}`}
+            />
+            <span className="block px-3.5 py-2.5 max-lg:px-3 max-lg:py-2 max-md:px-2.5 max-md:py-1.5 text-left">
+              <span className="flex items-center gap-1.5 max-md:gap-1 mb-1 max-md:mb-0.5">
+                <span
+                  className={`w-1.5 h-1.5 max-md:w-1 max-md:h-1 rounded-full bg-gradient-to-r ${theme.bar}`}
+                />
+                <span
+                  className={`text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold uppercase tracking-wider ${theme.iconText}`}
+                >
+                  Mô tả Dashboard
+                </span>
+              </span>
+              <span className="block text-xs max-lg:text-[11px] max-md:text-[10px] leading-relaxed text-color-black-80 dark:text-color-white-90 font-normal whitespace-normal break-words">
+                {description}
+              </span>
+            </span>
+          </span>
+
+          <span
+            className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-[5px] max-lg:-bottom-[4px] max-md:-bottom-[4px] w-2.5 h-2.5 max-lg:w-2 max-lg:h-2 max-md:w-2 max-md:h-2 rotate-45 border-r border-b ${theme.descTooltipBorder} bg-background-light dark:bg-background-chart-dark`}
+          />
+        </span>
+      </span>
+    </span>
+  );
 }
 
 const DashboardListContent = () => {
@@ -303,18 +391,38 @@ const DashboardListContent = () => {
       return !keyword || title.includes(keyword);
     });
 
-    if (sortOrder === "default") {
-      return filtered;
+    const sorted =
+      sortOrder === "default"
+        ? filtered
+        : [...filtered].sort(
+            (a, b) =>
+              (a.dashboard_title || "").localeCompare(
+                b.dashboard_title || "",
+                "vi",
+                {
+                  sensitivity: "base",
+                },
+              ) * (sortOrder === "asc" ? 1 : -1),
+          );
+
+    if (!defaultDashboardId) {
+      return sorted;
     }
 
-    const multiplier = sortOrder === "asc" ? 1 : -1;
-    return [...filtered].sort(
-      (a, b) =>
-        (a.dashboard_title || "").localeCompare(b.dashboard_title || "", "vi", {
-          sensitivity: "base",
-        }) * multiplier,
+    const defaultItem = sorted.find(
+      (item) => String(item.id) === String(defaultDashboardId),
     );
-  }, [dashboards, searchName, sortOrder]);
+    if (!defaultItem) {
+      return sorted;
+    }
+
+    return [
+      defaultItem,
+      ...sorted.filter(
+        (item) => String(item.id) !== String(defaultDashboardId),
+      ),
+    ];
+  }, [dashboards, searchName, sortOrder, defaultDashboardId]);
 
   if (!loading && !error && dashboards.length === 1) {
     return <Navigate to={dashboards[0].path} replace />;
@@ -558,18 +666,20 @@ const DashboardListContent = () => {
                   style={{
                     animationDelay: `${Math.min(index * 60, 360)}ms`,
                   }}
-                  className={`shine animate-fade-up group relative overflow-hidden rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border ${
+                  className={`animate-fade-up group relative hover:z-40 focus-within:z-40 rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border ${
                     isDefault
                       ? theme.cardBorder
                       : "border-border-black-10 dark:border-background-white-15"
                   } p-5 max-lg:p-3.5 max-md:p-3 flex flex-col justify-between gap-5 max-lg:gap-3.5 max-md:gap-2.5 shadow-component transition-all duration-300 hover:-translate-y-1.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
                 >
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isDefault ? "from-[#f59e0b] via-[#ffd04c] to-[#fbbf24]" : theme.bar}`}
-                  />
-                  <div
-                    className={`pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-bl ${theme.glow} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-                  />
+                  <div className="shine-group pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+                    <div
+                      className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isDefault ? "from-[#f59e0b] via-[#ffd04c] to-[#fbbf24]" : theme.bar}`}
+                    />
+                    <div
+                      className={`absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-bl ${theme.glow} blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
+                    />
+                  </div>
 
                   <div className="flex items-start gap-4 max-lg:gap-3 max-md:gap-2.5 pt-1">
                     <div
@@ -579,29 +689,40 @@ const DashboardListContent = () => {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1.5 max-lg:mb-1">
-                        <span
-                          className={`inline-flex items-center px-2.5 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold tracking-wider uppercase border ${theme.badge}`}
-                        >
-                          {categoryLabel}
-                        </span>
-                        {isDefault && (
-                          <span className="inline-flex items-center gap-1 px-2 max-lg:px-1.5 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold tracking-wider uppercase bg-[#ffd04c]/15 text-[#b45309] dark:text-[#ffd04c] border border-[#ffd04c]/40">
-                            ★ Mặc định
+                      <div className="flex items-center flex-wrap mb-1.5 max-lg:mb-1 justify-between">
+                        <div className="flex gap-2 max-lg:gap-1.5 items-center">
+                          <span
+                            className={`inline-flex items-center px-2.5 max-lg:px-2 max-md:px-1.5 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-semibold tracking-wider uppercase border ${theme.badge}`}
+                          >
+                            {categoryLabel}
                           </span>
-                        )}
+                          {isDefault && (
+                            <span className="inline-flex items-center gap-1 px-2 max-lg:px-1.5 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-semibold tracking-wider uppercase bg-[#ffd04c]/15 text-[#b45309] dark:text-[#ffd04c] border border-[#ffd04c]/40">
+                              ★ Mặc định
+                            </span>
+                          )}
+                        </div>
+                        <DashboardDescription
+                          dashboardId={item.id}
+                          description={item.description}
+                          theme={theme}
+                        />
                       </div>
 
-                      <h2
-                        title={item.dashboard_title || `Dashboard #${item.id}`}
-                        className={`text-base max-lg:text-sm max-md:text-xs font-bold transition-colors truncate ${
-                          isDefault
-                            ? "text-[#b45309] dark:text-[#ffd04c] group-hover:text-[#d97706] dark:group-hover:text-[#ffe07d]"
-                            : `text-color-black-100 dark:text-color-white-90 ${theme.titleHover}`
-                        }`}
-                      >
-                        {item.dashboard_title || `Dashboard #${item.id}`}
-                      </h2>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <h2
+                          title={
+                            item.dashboard_title || `Dashboard #${item.id}`
+                          }
+                          className={`flex-1 min-w-0 text-base max-lg:text-sm max-md:text-xs font-bold transition-colors truncate ${
+                            isDefault
+                              ? "text-[#b45309] dark:text-[#ffd04c] group-hover:text-[#d97706] dark:group-hover:text-[#ffe07d]"
+                              : `text-color-black-100 dark:text-color-white-90 ${theme.titleHover}`
+                          }`}
+                        >
+                          {item.dashboard_title || `Dashboard #${item.id}`}
+                        </h2>
+                      </div>
                     </div>
                   </div>
 
@@ -681,15 +802,17 @@ const DashboardListContent = () => {
                   style={{
                     animationDelay: `${Math.min(index * 45, 300)}ms`,
                   }}
-                  className={`shine animate-fade-up group relative overflow-hidden rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border ${
+                  className={`animate-fade-up group relative hover:z-40 focus-within:z-40 rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border ${
                     isDefault
                       ? theme.cardBorder
                       : "border-border-black-10 dark:border-background-white-15"
                   } p-4 max-lg:p-3 max-md:p-2.5 flex items-center justify-between gap-4 max-lg:gap-3 max-md:gap-2 shadow-component transition-all duration-200 hover:-translate-y-0.5 ${theme.hoverBorder} ${theme.hoverShadow}`}
                 >
-                  <div
-                    className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${isDefault ? "from-[#f59e0b] via-[#ffd04c] to-[#fbbf24]" : theme.bar}`}
-                  />
+                  <div className="shine-group pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+                    <div
+                      className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${isDefault ? "from-[#f59e0b] via-[#ffd04c] to-[#fbbf24]" : theme.bar}`}
+                    />
+                  </div>
 
                   <div className="flex items-center gap-3.5 max-lg:gap-2.5 max-md:gap-2 pl-2 min-w-0">
                     <div
@@ -699,12 +822,12 @@ const DashboardListContent = () => {
                     </div>
 
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 max-md:gap-1.5 min-w-0">
                         <h2
                           title={
                             item.dashboard_title || `Dashboard #${item.id}`
                           }
-                          className={`text-base max-lg:text-sm max-md:text-xs font-bold transition-colors truncate ${
+                          className={`min-w-0 text-base max-lg:text-sm max-md:text-xs font-bold transition-colors truncate ${
                             isDefault
                               ? "text-[#b45309] dark:text-[#ffd04c] group-hover:text-[#d97706] dark:group-hover:text-[#ffe07d]"
                               : `text-color-black-100 dark:text-color-white-90 ${theme.titleHover}`
@@ -718,11 +841,18 @@ const DashboardListContent = () => {
                           </span>
                         )}
                       </div>
-                      <span
-                        className={`inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 mt-1 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold tracking-wider uppercase border ${theme.badge}`}
-                      >
-                        {categoryLabel}
-                      </span>
+                      <div className="flex items-center gap-2 max-md:gap-1.5 mt-1">
+                        <span
+                          className={`inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold tracking-wider uppercase border ${theme.badge}`}
+                        >
+                          {categoryLabel}
+                        </span>
+                        <DashboardDescription
+                          dashboardId={item.id}
+                          description={item.description}
+                          theme={theme}
+                        />
+                      </div>
                     </div>
                   </div>
 

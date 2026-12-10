@@ -328,7 +328,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* Vệt sáng quét ngang: đặt class "shine" lên phần tử cha (relative + overflow-hidden) */
-.shine::after {
+.shine::after,
+.shine-group::after {
   content: "";
   position: absolute;
   top: 0;
@@ -345,7 +346,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   pointer-events: none;
 }
 
-.shine:hover::after {
+.shine:hover::after,
+.group:hover .shine-group::after {
   animation: shimmerSweep 0.9s ease-out;
 }
 
@@ -375,14 +377,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   .animate-spin-slow,
   .animate-gradient-shift,
   .shine-auto::after,
-  .shine:hover::after {
+  .shine:hover::after,
+  .group:hover .shine-group::after {
     animation: none !important;
   }
 }
 
 /* Hiệu ứng viền vàng lóa sáng tinh tế, độ dày viền 1px bằng các card khác */
 @keyframes goldPulseGlow {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 12px 1px rgba(255, 208, 76, 0.4),
       0 0 24px 3px rgba(245, 158, 11, 0.2),

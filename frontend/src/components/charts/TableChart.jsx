@@ -162,9 +162,7 @@ const TableChart = ({
   showSTT = !screenMd ? showSTT : false;
 
   const path =
-    import.meta.env.VITE_API_BASE_URL == "/rating"
-      ? window.location.pathname
-      : "/";
+    import.meta.env.VITE_API_BASE_URL == "./" ? window.location.pathname : "/";
 
   const tableData = useMemo(() => {
     return labels.map((label, index) => {

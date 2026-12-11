@@ -338,6 +338,7 @@ async function getDashboardsController(req, res) {
           slug: routeInfo.slug,
           path: routeInfo.path,
           description: routeInfo.description,
+          updated_at: routeInfo.updated_at,
         };
       });
 

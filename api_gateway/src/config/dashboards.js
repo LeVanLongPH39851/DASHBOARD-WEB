@@ -4,12 +4,14 @@ const DASHBOARD_ROUTES = {
     slug: "rating",
     path: "/dashboard/rating",
     description: "Tổng quan về các Kênh truyền hình VTV trên phạm vi Toàn quốc",
+    updated_at: "21:00:00 11/12/2026",
   },
   67: {
     id: 67,
     slug: "world-cup-2026",
     path: "/dashboard/world-cup-2026",
     description: "WC thì thôi không cần, chắc bỏ đi, ko dùng nữa",
+    updated_at: "03:00:00 11/12/2026",
   },
   64: {
     id: 64,
@@ -17,6 +19,7 @@ const DASHBOARD_ROUTES = {
     path: "/dashboard/brand",
     description:
       "Báo cáo hiệu quả quảng cáo của từng Nhãn hàng (đo lường trên VTVGo)",
+    updated_at: "11:50:00 11/12/2026",
   },
   62: {
     id: 62,
@@ -24,6 +27,7 @@ const DASHBOARD_ROUTES = {
     path: "/dashboard/spot",
     description:
       "Báo cáo tổng hợp hiệu quả kinh doanh Quảng cáo (đo lường trên VTVGo)",
+    updated_at: "14:00:00 11/12/2026",
   },
   80: {
     id: 80,
@@ -31,12 +35,14 @@ const DASHBOARD_ROUTES = {
     path: "/dashboard/vietnam-today",
     description:
       "Theo dõi hiệu suất của VIETNAM TODAY trên các nền tảng phát sóng và truyền thông",
+    updated_at: "12:00:00 11/12/2026",
   },
   75: {
     id: 75,
     slug: "survey",
     path: "/dashboard/survey",
     description: "Kết quả khảo sát quốc tế về kênh VIETNAM TODAY năm 2026",
+    updated_at: "12:59:00 11/12/2026",
   },
 };
 

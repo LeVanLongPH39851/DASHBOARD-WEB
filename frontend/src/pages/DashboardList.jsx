@@ -28,6 +28,8 @@ const CARD_THEMES = [
     descBtn:
       "border-[#20A7C9]/35 bg-[#20A7C9]/10 text-[#20A7C9] dark:border-[#5bd6d8]/35 dark:bg-[#21b8b8]/15 dark:text-[#5bd6d8] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#20A7C9] group-hover/desc:to-[#2fc4c6] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(32,167,201,0.55)]",
     descTooltipBorder: "border-[#20A7C9]/40 dark:border-[#5bd6d8]/40",
+    updatedTag:
+      "border-[#20A7C9]/25 bg-[#20A7C9]/8 text-[#137c97] dark:border-[#5bd6d8]/25 dark:bg-[#21b8b8]/12 dark:text-[#7ee3e5]",
   },
   {
     name: "purple",
@@ -45,6 +47,8 @@ const CARD_THEMES = [
     descBtn:
       "border-[#7367f0]/35 bg-[#7367f0]/10 text-[#7367f0] dark:border-[#a59ff8]/35 dark:bg-[#7367f0]/15 dark:text-[#a59ff8] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#7367f0] group-hover/desc:to-[#9e95f5] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(115,103,240,0.55)]",
     descTooltipBorder: "border-[#7367f0]/40 dark:border-[#a59ff8]/40",
+    updatedTag:
+      "border-[#7367f0]/25 bg-[#7367f0]/8 text-[#594cc9] dark:border-[#a59ff8]/25 dark:bg-[#7367f0]/12 dark:text-[#b9b4fa]",
   },
   {
     name: "orange",
@@ -62,6 +66,8 @@ const CARD_THEMES = [
     descBtn:
       "border-[#f2994a]/35 bg-[#f2994a]/10 text-[#f2994a] dark:border-[#f6b26b]/35 dark:bg-[#f2994a]/15 dark:text-[#f6b26b] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#f2994a] group-hover/desc:to-[#f7b731] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(242,153,74,0.55)]",
     descTooltipBorder: "border-[#f2994a]/40 dark:border-[#f6b26b]/40",
+    updatedTag:
+      "border-[#f2994a]/25 bg-[#f2994a]/8 text-[#c26a1b] dark:border-[#f6b26b]/25 dark:bg-[#f2994a]/12 dark:text-[#f8c184]",
   },
   {
     name: "coral",
@@ -79,6 +85,8 @@ const CARD_THEMES = [
     descBtn:
       "border-[#eb5757]/35 bg-[#eb5757]/10 text-[#eb5757] dark:border-[#ff8585]/35 dark:bg-[#eb5757]/15 dark:text-[#ff8585] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#eb5757] group-hover/desc:to-[#ff7676] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(235,87,87,0.55)]",
     descTooltipBorder: "border-[#eb5757]/40 dark:border-[#ff8585]/40",
+    updatedTag:
+      "border-[#eb5757]/25 bg-[#eb5757]/8 text-[#c23b3b] dark:border-[#ff8585]/25 dark:bg-[#eb5757]/12 dark:text-[#ffa1a1]",
   },
   {
     name: "emerald",
@@ -96,6 +104,8 @@ const CARD_THEMES = [
     descBtn:
       "border-[#0cb7a9]/35 bg-[#0cb7a9]/10 text-[#0cb7a9] dark:border-[#2ed8b6]/35 dark:bg-[#0cb7a9]/15 dark:text-[#2ed8b6] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#0cb7a9] group-hover/desc:to-[#2ed8b6] group-hover/desc:text-white group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_14px_rgba(12,183,169,0.55)]",
     descTooltipBorder: "border-[#0cb7a9]/40 dark:border-[#2ed8b6]/40",
+    updatedTag:
+      "border-[#0cb7a9]/25 bg-[#0cb7a9]/8 text-[#088a7f] dark:border-[#2ed8b6]/25 dark:bg-[#0cb7a9]/12 dark:text-[#5ee4c9]",
   },
 ];
 
@@ -117,6 +127,8 @@ const DEFAULT_CARD_THEME = {
   descBtn:
     "border-[#ffd04c]/70 bg-[#ffd04c]/20 text-[#d97706] dark:bg-[#ffd04c]/25 dark:text-[#ffd04c] shadow-[0_0_10px_rgba(255,208,76,0.4)] group-hover/desc:bg-gradient-to-r group-hover/desc:from-[#f59e0b] group-hover/desc:to-[#ffd04c] group-hover/desc:text-black group-hover/desc:border-transparent group-hover/desc:shadow-[0_0_16px_rgba(255,208,76,0.75)]",
   descTooltipBorder: "border-[#ffd04c]/70 dark:border-[#ffd04c]/60",
+  updatedTag:
+    "border-[#ffd04c]/55 bg-[#ffd04c]/15 text-[#b45309] shadow-[0_0_8px_rgba(255,208,76,0.28)] dark:border-[#ffd04c]/45 dark:bg-[#ffd04c]/15 dark:text-[#ffd04c] dark:shadow-[0_0_10px_rgba(255,208,76,0.35)]",
 };
 
 const CHART_ICONS = [
@@ -217,6 +229,26 @@ function getSlugLabel(item) {
   return "ANALYTICS";
 }
 
+function parseUpdatedAtTimestamp(value) {
+  if (!value) return null;
+  const match = String(value)
+    .trim()
+    .match(/^(\d{2}):(\d{2}):(\d{2})\s+(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (match) {
+    const [, hour, minute, second, day, month, year] = match;
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+      Number(second),
+    ).getTime();
+  }
+  const fallback = Date.parse(value);
+  return Number.isNaN(fallback) ? null : fallback;
+}
+
 function DashboardDescription({ dashboardId, description, theme }) {
   if (!description) return null;
 
@@ -233,7 +265,7 @@ function DashboardDescription({ dashboardId, description, theme }) {
         }}
         aria-label={`Mô tả: ${description}`}
         aria-describedby={`dashboard-description-${dashboardId}`}
-        className={`inline-flex w-5.5 h-5.5 max-lg:w-5 max-lg:h-5 max-md:w-4.5 max-md:h-4.5 items-center justify-center rounded-full border backdrop-blur-xs transition-all duration-300 ease-out cursor-pointer group-hover/desc:scale-110 active:scale-95 ${theme.descBtn}`}
+        className={`inline-flex w-4 h-4 max-lg:w-3.5 max-lg:h-3.5 max-md:w-3 max-md:h-3 items-center justify-center rounded-full border backdrop-blur-xs transition-all duration-300 ease-out cursor-pointer group-hover/desc:scale-110 active:scale-95 ${theme.descBtn}`}
       >
         <svg
           className="w-3.5 h-3.5 max-lg:w-3 max-lg:h-3 max-md:w-2.5 max-md:h-2.5"
@@ -287,6 +319,35 @@ function DashboardDescription({ dashboardId, description, theme }) {
   );
 }
 
+function DashboardUpdatedAt({ updatedAt, theme, compact = false }) {
+  if (!updatedAt) return null;
+
+  return (
+    <span
+      title={`Cập nhật lần cuối: ${updatedAt}`}
+      className={`inline-flex items-center gap-1 max-md:gap-0.75 ${
+        compact
+          ? "px-2 max-lg:px-1.5 max-md:px-1"
+          : "px-2.5 max-lg:px-2 max-md:px-1.5"
+      } py-0.5 rounded-full border text-[10px] max-lg:text-[9px] max-md:text-[8px] font-semibold tracking-wider tabular-nums whitespace-nowrap shrink-0 transition-colors duration-200 ${theme.updatedTag}`}
+    >
+      <svg
+        className={`w-3 h-3 max-lg:w-2.5 max-lg:h-2.5 max-md:w-2.5 max-md:h-2.5 shrink-0 ${theme.iconText}`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <polyline points="12 7 12 12 15.5 14" />
+      </svg>
+      <span>{updatedAt}</span>
+    </span>
+  );
+}
+
 const DashboardListContent = () => {
   const { value: darkMode } = useDarkMode();
 
@@ -296,14 +357,17 @@ const DashboardListContent = () => {
   const [error, setError] = useState("");
 
   const [searchName, setSearchName] = useState("");
-  const [sortOrder, setSortOrder] = useState("default"); // "default" | "asc" | "desc"
-  const [defaultDashboardId, setDefaultDashboardId] = useState(() => {
+  const [sortOrder, setSortOrder] = useState("default"); // "default" | "asc" | "desc" | "updated_desc" | "updated_asc"
+  const [initialDefaultDashboardId] = useState(() => {
     try {
       return localStorage.getItem("default_dashboard_id") || "";
     } catch {
       return "";
     }
   });
+  const [defaultDashboardId, setDefaultDashboardId] = useState(
+    initialDefaultDashboardId,
+  );
 
   const handleToggleDefaultDashboard = (e, dashboardId) => {
     e.preventDefault();
@@ -391,38 +455,47 @@ const DashboardListContent = () => {
       return !keyword || title.includes(keyword);
     });
 
-    const sorted =
-      sortOrder === "default"
-        ? filtered
-        : [...filtered].sort(
-            (a, b) =>
-              (a.dashboard_title || "").localeCompare(
-                b.dashboard_title || "",
-                "vi",
-                {
-                  sensitivity: "base",
-                },
-              ) * (sortOrder === "asc" ? 1 : -1),
-          );
+    if (sortOrder === "default") {
+      if (!initialDefaultDashboardId) {
+        return filtered;
+      }
 
-    if (!defaultDashboardId) {
-      return sorted;
+      const defaultItem = filtered.find(
+        (item) => String(item.id) === String(initialDefaultDashboardId),
+      );
+      if (!defaultItem) {
+        return filtered;
+      }
+
+      return [
+        defaultItem,
+        ...filtered.filter(
+          (item) => String(item.id) !== String(initialDefaultDashboardId),
+        ),
+      ];
     }
 
-    const defaultItem = sorted.find(
-      (item) => String(item.id) === String(defaultDashboardId),
-    );
-    if (!defaultItem) {
-      return sorted;
-    }
+    return [...filtered].sort((a, b) => {
+      if (sortOrder === "updated_desc" || sortOrder === "updated_asc") {
+        const timeA = parseUpdatedAtTimestamp(a.updated_at);
+        const timeB = parseUpdatedAtTimestamp(b.updated_at);
+        if (timeA === null && timeB !== null) return 1;
+        if (timeA !== null && timeB === null) return -1;
+        if (timeA !== null && timeB !== null && timeA !== timeB) {
+          return sortOrder === "updated_asc" ? timeA - timeB : timeB - timeA;
+        }
+      }
 
-    return [
-      defaultItem,
-      ...sorted.filter(
-        (item) => String(item.id) !== String(defaultDashboardId),
-      ),
-    ];
-  }, [dashboards, searchName, sortOrder, defaultDashboardId]);
+      const titleCompare = (a.dashboard_title || "").localeCompare(
+        b.dashboard_title || "",
+        "vi",
+        {
+          sensitivity: "base",
+        },
+      );
+      return sortOrder === "desc" ? -titleCompare : titleCompare;
+    });
+  }, [dashboards, searchName, sortOrder, initialDefaultDashboardId]);
 
   if (!loading && !error && dashboards.length === 1) {
     return <Navigate to={dashboards[0].path} replace />;
@@ -534,11 +607,13 @@ const DashboardListContent = () => {
 
           {/* Sort & View Switcher */}
           <div className="flex flex-wrap items-center justify-end max-md:justify-between gap-2.5 max-lg:gap-2 max-md:gap-1.5">
-            <div className="flex items-center p-1 max-lg:p-0.5 rounded-xl bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15">
+            <div className="flex flex-wrap items-center p-1 max-lg:p-0.5 rounded-xl bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15">
               {[
                 { id: "default", label: "Mặc định" },
                 { id: "asc", label: "A → Z" },
                 { id: "desc", label: "Z → A" },
+                { id: "updated_desc", label: "Mới cập nhật" },
+                { id: "updated_asc", label: "Cũ nhất" },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -726,8 +801,8 @@ const DashboardListContent = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3.5 max-lg:pt-2.5 max-md:pt-2 border-t border-border-black-10 dark:border-background-white-15">
-                    <div className="flex items-center gap-1.5 max-lg:gap-1">
+                  <div className="flex items-center justify-between gap-2 pt-3.5 max-lg:pt-2.5 max-md:pt-2 border-t border-border-black-10 dark:border-background-white-15">
+                    <div className="flex items-center gap-1.5 max-lg:gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={(e) =>
@@ -779,6 +854,11 @@ const DashboardListContent = () => {
                         </svg>
                       </span>
                     </div>
+
+                    <DashboardUpdatedAt
+                      updatedAt={item.updated_at}
+                      theme={theme}
+                    />
                   </div>
                 </Link>
               );
@@ -841,12 +921,17 @@ const DashboardListContent = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 max-md:gap-1.5 mt-1">
+                      <div className="flex items-center flex-wrap gap-2 max-lg:gap-1.5 max-md:gap-1.5 mt-1">
                         <span
                           className={`inline-flex items-center px-2 max-lg:px-1.5 max-md:px-1 py-0.5 rounded-full text-[10px] max-lg:text-[9px] max-md:text-[8px] font-bold tracking-wider uppercase border ${theme.badge}`}
                         >
                           {categoryLabel}
                         </span>
+                        <DashboardUpdatedAt
+                          updatedAt={item.updated_at}
+                          theme={theme}
+                          compact
+                        />
                         <DashboardDescription
                           dashboardId={item.id}
                           description={item.description}

@@ -1,5 +1,8 @@
 const PQueue = require('p-queue').default;
 
+const DEFAULT_TOTAL_CONCURRENCY = 200;
+const DEFAULT_WORKER_COUNT = 5;
+
 class SupersetClient {
   constructor(baseUrl = process.env.SUPERSET_URL || 'https://ratings.vtv.vn') {
     this.baseUrl = baseUrl;
@@ -7,11 +10,27 @@ class SupersetClient {
     // Map<user_id, Set<AbortController>> để track và kill request theo user
     this.userControllers = new Map();
 
-    // Queue nhẹ: chạy đồng thời
+    const workerCount = Math.max(
+      1,
+      Number(process.env.BACKEND_WORKERS || DEFAULT_WORKER_COUNT),
+    );
+    const totalConcurrency = Math.max(
+      1,
+      Number(process.env.SUPERSET_TOTAL_CONCURRENCY || DEFAULT_TOTAL_CONCURRENCY),
+    );
+    const perWorkerConcurrency = Math.max(
+      1,
+      Number(
+        process.env.SUPERSET_CONCURRENCY_PER_WORKER ||
+          Math.floor(totalConcurrency / workerCount),
+      ),
+    );
+
+    // Queue nhẹ: max 40 request đồng thời / core (5 core = max 200 query đồng thời)
     this.normalQueue = new PQueue({
-      concurrency: 50,
+      concurrency: perWorkerConcurrency,
       interval: 1000,
-      intervalCap: 50
+      intervalCap: perWorkerConcurrency,
     });
 
     // Queue nặng: chạy tuần tự

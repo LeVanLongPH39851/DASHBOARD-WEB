@@ -390,3 +390,50 @@ export const handlePDFFireFox = async (currentTab) => {
     restoreCaptureLayout(layoutState);
   }
 };
+
+/**
+ * Reset `user_id` trong sessionStorage và gọi API hủy các query Doris/Superset đang chạy của phiên cũ.
+ */
+export const resetUserSessionAndKillQueries = async () => {
+  // Call Doris endpoint FIRST to kill old queries
+  const userId = sessionStorage.getItem("user_id");
+  // Set new session ID
+  const newUserId = generateRandomId(6);
+  sessionStorage.setItem("user_id", newUserId);
+
+  if (!userId) return;
+
+  try {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/api/doris/processlist`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId }),
+      },
+    );
+    const result = await response.json();
+    // if (notifyKilled) {
+    //   console.log("✅ Doris endpoint called on reset:", result);
+    //   window.dispatchEvent(new CustomEvent("api-killed"));
+    // }
+  } catch (error) {
+    console.error("❌ Lỗi gọi Doris endpoint:", error);
+  }
+
+  try {
+    const res = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/api/kill-user`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ user_id: userId }),
+      },
+    );
+    await res.json();
+  } catch (err) {
+    console.error("❌ Lỗi gọi kill-user:", err);
+  }
+};

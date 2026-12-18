@@ -7,7 +7,7 @@ import CheckboxMultiFilter from "./components/CheckboxMultiFilter";
 import {
   getYesterday,
   getDayBeforeYesterday,
-  generateRandomId,
+  resetUserSessionAndKillQueries,
 } from "../../../helpers/helper";
 import iconXBlack from "../../../assets/icon_x_black.png";
 import iconXBlackDark from "../../../assets/icon_x_black_dark.png";
@@ -261,6 +261,8 @@ const Filter = ({ filters, horizontalFixed = false }) => {
   useEffect(() => {
     if (!appliedFilters) return;
 
+    resetUserSessionAndKillQueries();
+
     // ✅ Lookup tables: field → options array
     const lookups = {
       days: ALL_DAYS,
@@ -374,7 +376,7 @@ const Filter = ({ filters, horizontalFixed = false }) => {
     setCrossFilters({ ...crossFilters, main: null, skipNext: null });
   };
 
-  const onReset = async () => {
+  const onReset = () => {
     // THEN reset filters
     setAppliedFilters(null);
     setFilterValues(null);
@@ -382,50 +384,7 @@ const Filter = ({ filters, horizontalFixed = false }) => {
     sessionStorage.removeItem(FILTER_SESSION_KEY);
     sessionStorage.removeItem(FILTERS);
 
-    // Call Doris endpoint FIRST to kill old queries
-    const userId = sessionStorage.getItem("user_id");
-    // Set new session ID
-    const newUserId = generateRandomId(6);
-    sessionStorage.setItem("user_id", newUserId);
-
-    if (userId) {
-      try {
-        const response = await fetch(
-          `${import.meta.env.VITE_API_BASE_URL}/api/doris/processlist`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user_id: userId }),
-          },
-        );
-        const result = await response.json();
-        // console.log('✅ Doris endpoint called on reset:', result);
-        // ✅ Báo cho tất cả useApi hooks reset loading về false
-        // window.dispatchEvent(new CustomEvent('api-killed'));
-      } catch (error) {
-        console.error("❌ Lỗi gọi Doris endpoint:", error);
-      }
-
-      try {
-        const res = await fetch(
-          `${import.meta.env.VITE_API_BASE_URL}/api/kill-user`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ user_id: userId }),
-          },
-        );
-
-        const data = await res.json();
-        // console.log('✅ Kill result (reset):', data);
-
-        // window.dispatchEvent(new CustomEvent('api-killed'));
-      } catch (err) {
-        console.error("❌ Lỗi gọi kill-user:", err);
-      }
-    }
+    resetUserSessionAndKillQueries();
 
     if (screenMd) {
       setIsOpen((prev) => !prev);

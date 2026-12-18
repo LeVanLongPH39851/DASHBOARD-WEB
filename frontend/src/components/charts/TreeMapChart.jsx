@@ -34,19 +34,28 @@ const TreeMapChart = ({
   const { value: darkMode, setValue: setDarkMode } = useDarkMode();
   const { value: screenLg, setValue: setScreenLg } = useScreenLg();
   const { value: screenMd, setValue: setScreenMd } = useScreenMd();
+  const { appliedFilters, setAppliedFilters } = useDashboardFilters();
   const { crossFilters, setCrossFilters } = useDashboardCrossFilters();
 
   if (data === "isLoading") {
     return (
       <div className="p-6 max-lg:p-5 max-md:p-4 bg-background-light dark:bg-background-chart-dark dark:border-background-white-15 transition-all duration-300 border border-border-black-10 rounded-2xl shadow-component">
-        <NameChart nameChart={nameChart} description={description} refetch={refetch} />
+        <NameChart
+          nameChart={nameChart}
+          description={description}
+          refetch={refetch}
+        />
         <Loading height={!screenMd ? (!screenLg ? height : 290) : 240} />
       </div>
     );
   } else if (!data) {
     return (
       <div className="p-6 max-lg:p-5 max-md:p-4 bg-background-light dark:bg-background-chart-dark dark:border-background-white-15 transition-all duration-300 border border-border-black-10 rounded-2xl shadow-component">
-        <NameChart nameChart={nameChart} description={description} refetch={refetch} />
+        <NameChart
+          nameChart={nameChart}
+          description={description}
+          refetch={refetch}
+        />
         <NoData height={!screenMd ? (!screenLg ? height : 290) : 240} />
       </div>
     );

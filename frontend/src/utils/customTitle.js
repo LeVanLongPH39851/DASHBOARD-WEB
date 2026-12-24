@@ -30,4 +30,8 @@ switch (true) {
     document.title = "Khảo Sát";
     favicon.href = origin + path + "/sites/logo_vietnamtoday.png";
     break;
+
+  case pathName.includes("/local"):
+    document.title = "Truyền Hình Địa Phương";
+    break;
 }

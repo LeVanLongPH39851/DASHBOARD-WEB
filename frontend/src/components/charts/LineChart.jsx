@@ -12,6 +12,8 @@ import NameChart from "../layouts/components/NameChart";
 import Loading from "../commons/Loading";
 import LoadingWorldCup from "../commons/LoadingWorldCup";
 import { formatKMB } from "../../utils/formatNumber";
+import { LABEL_METRIC } from "../../utils/label";
+
 import {
   useDashboardFilters,
   useDarkMode,
@@ -382,7 +384,7 @@ const LineChart = ({
                     margin-right: 6px;
                     flex-shrink: 0;
                   "></span>
-                  <span style="font-weight: ${bold ? "700" : "500"}; font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px; margin-right: 4px; color: rgba(0, 0, 0, 0.7);">${p.seriesName}:</span> 
+                  <span style="font-weight: ${bold ? "700" : "500"}; font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px; margin-right: 4px; color: rgba(0, 0, 0, 0.7);">${LABEL_METRIC[p.seriesName] || p.seriesName}:</span> 
                   <span style="font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px; font-weight: ${bold ? "600" : "400"}; color: rgba(0, 0, 0, 0.7);">
                     ${p.value.toLocaleString(undefined, { maximumFractionDigits: nameChart.includes("%") ? 2 : 0 })} <span style="font-size: ${!screenMd ? (!screenLg ? "11" : "10.5") : "10"}px;">(${percent}%)</span>
                   </span>
@@ -478,6 +480,7 @@ const LineChart = ({
       icon: "circle",
       itemGap: !legendTop ? 8 : 10,
       data: legendDatas,
+      formatter: (name) => LABEL_METRIC[name] || name,
       textStyle: {
         fontSize: !screenMd ? (!screenLg ? fontSize.legend : "11px") : "10.5px",
         color: !darkMode ? "rgba(30, 27, 57, 1)" : "rgba(255, 255, 255, 0.8)",
@@ -742,7 +745,7 @@ const LineChart = ({
 
   return (
     <div
-      className={`${displayName ? "p-6 max-md:p-4 bg-background-light dark:bg-background-chart-dark dark:border-background-white-15 transition-all duration-300 border border-border-black-10 rounded-2xl shadow-component" : ""}`}
+      className={`${displayName ? "p-6 max-lg:p-5 max-md:p-4 bg-background-light dark:bg-background-chart-dark dark:border-background-white-15 transition-all duration-300 border border-border-black-10 rounded-2xl shadow-component" : ""}`}
     >
       <NameChart
         nameChart={nameChart}

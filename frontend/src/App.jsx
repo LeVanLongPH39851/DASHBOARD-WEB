@@ -17,6 +17,7 @@ import DashboardBrand from "./pages/DashboardBrand";
 import DashboardWorldCup from "./pages/DashboardWorldCup";
 import VietnamToday from "./pages/VietnamToday.jsx";
 import DashboardVietnamToday from "./pages/DashboardVietnamToday.jsx";
+import DashboardLocal from "./pages/DashboardLocal.jsx";
 import BaoTri from "./pages/BaoTri";
 import Login from "./pages/Login";
 import {
@@ -32,6 +33,7 @@ const DASHBOARD_COMPONENT_BY_SLUG = {
   spot: DashboardSpot,
   "vietnam-today": DashboardVietnamToday,
   survey: VietnamToday,
+  local: DashboardLocal,
 };
 
 const GLOBAL_ADMIN_ROLES = ["admin_ami", "super_admin", "group_admin"];
@@ -361,6 +363,10 @@ function App() {
         <Route
           path="/vietnam-today"
           element={<ProtectedDashboardRoute fixedTarget="vietnam-today" />}
+        />
+        <Route
+          path="/local"
+          element={<ProtectedDashboardRoute fixedTarget="local" />}
         />
       </Routes>
     </BrowserRouter>

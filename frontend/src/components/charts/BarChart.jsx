@@ -633,6 +633,7 @@ const BarChart = ({
       itemHeight: !screenMd ? (!screenLg ? 14 : 12) : 10,
       itemGap: 10,
       data: legendData,
+      formatter: (name) => LABEL_METRIC[name] || name,
       textStyle: {
         fontSize: !screenMd ? (!screenLg ? fontSize.legend : "11px") : "10.5px",
         color: !darkMode ? "rgba(30, 27, 57, 1)" : "rgba(255, 255, 255, 0.8)",

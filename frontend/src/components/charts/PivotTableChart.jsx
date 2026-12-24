@@ -188,6 +188,7 @@ const PivotTableChart = ({
   sortColTimeband = false,
   labelTables = LABEL,
   suffixHeader = "",
+  metricHeaderLeft = false,
   fullScreen = false,
   customCol = false,
   crossFilter = false,
@@ -409,8 +410,7 @@ const PivotTableChart = ({
         const rowObj = { ...r };
         colFieldMappings.forEach(({ cellKey, displayHeader }) => {
           const val = r[cellKey];
-          rowObj[displayHeader] =
-            typeof val === "number" ? val : (val ?? 0);
+          rowObj[displayHeader] = typeof val === "number" ? val : (val ?? 0);
         });
         return rowObj;
       });
@@ -719,7 +719,7 @@ const PivotTableChart = ({
                         <th
                           key={vf}
                           colSpan={colKeys.length}
-                          className="px-2 max-lg:px-1.5 max-md:px-1 py-3 max-lg:py-2.5 max-md:py-2 text-center text-color-neotam dark:text-background-primary bg-background-light dark:bg-background-chart-dark border-b border-r border-border-black-10 dark:border-background-white-15 transition-all duration-300"
+                          className={`px-2 max-lg:px-1.5 max-md:px-1 py-3 max-lg:py-2.5 max-md:py-2 ${metricHeaderLeft ? "text-left" : "text-center"} text-color-neotam dark:text-background-primary bg-background-light dark:bg-background-chart-dark border-b border-r border-border-black-10 dark:border-background-white-15 transition-all duration-300`}
                           style={{
                             fontSize: !screenMd
                               ? !screenLg

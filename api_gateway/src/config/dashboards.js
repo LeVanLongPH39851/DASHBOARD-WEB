@@ -44,6 +44,13 @@ const DASHBOARD_ROUTES = {
     description: "Kết quả khảo sát quốc tế về kênh VIETNAM TODAY năm 2026",
     updated_at: "12:59:00 11/12/2026",
   },
+  83: {
+    id: 83,
+    slug: "local",
+    path: "/dashboard/local",
+    description: "Truyền Hình Địa Phương",
+    updated_at: "12:59:00 21/12/2026",
+  },
 };
 
 const MAPPED_DASHBOARD_IDS = Object.keys(DASHBOARD_ROUTES).map(Number);

@@ -213,6 +213,10 @@ export const LABEL_METRIC = {
   Duration_View: "Duration view",
   daily_active_user: "DAU",
   "total on site/user/day": "Time on site/user/day",
+  "percentage__ave_reach__ave_reach__1 week ago":
+    "Percentage Avg.Reach 1 week ago",
+  "percentage__rating__rating__1 week ago": "Percentage Rating 1 week ago",
+  total_view: "Total View",
 };
 
 export const FILTER_LABEL = {

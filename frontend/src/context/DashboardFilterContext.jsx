@@ -59,13 +59,23 @@ const isVietnamTodayPage = () => {
   }
 };
 
+const isLocalPage = () => {
+  try {
+    const isLocal = window.location.pathname.includes("/local");
+    return isLocal;
+  } catch {
+    return false;
+  }
+};
+
 const getSessionValue = (key, fallback = null) => {
   try {
     if (
       !isRatingPage() &&
       !isSpotPage() &&
       !isWorldCupPage() &&
-      !isVietnamTodayPage()
+      !isVietnamTodayPage() &&
+      !isLocalPage()
     )
       return fallback;
     const raw = sessionStorage.getItem(key);
@@ -80,7 +90,7 @@ export const DashboardFilterProvider = ({ children }) => {
   const [appliedFilters, setAppliedFilters] = useState(() =>
     getSessionValue(
       SESSION_KEYS.appliedFilters +
-        `${isRatingPage() ? "_ratings" : isSpotPage() ? "_spots" : isWorldCupPage() ? "_worldcups" : isVietnamTodayPage() ? "_vietnamtodays" : ""}`,
+        `${isRatingPage() ? "_ratings" : isSpotPage() ? "_spots" : isWorldCupPage() ? "_worldcups" : isVietnamTodayPage() ? "_vietnamtodays" : isLocalPage() ? "_locals" : ""}`,
       null,
     ),
   );

@@ -36,6 +36,7 @@ const BarChart = ({
   crossFilter = false,
   keyChart = false,
   stack = false,
+  isPercent = false,
   refetch = undefined,
 }) => {
   const { value: darkMode, setValue: setDarkMode } = useDarkMode();
@@ -86,7 +87,19 @@ const BarChart = ({
     );
   }
 
-  const { labels = [], series = [] } = data;
+  const { labels = [], series: rawSeries = [] } = data;
+  const series =
+    isPercent && Array.isArray(rawSeries)
+      ? rawSeries.map((item) => ({
+          ...item,
+          data: Array.isArray(item?.data)
+            ? item.data.map((val) =>
+                typeof val === "number" ? val * 100 : Number(val || 0) * 100,
+              )
+            : item?.data,
+        }))
+      : rawSeries;
+
   const chartRef = useRef(null);
 
   const isHorizontal = orientation === "horizontal";
@@ -353,18 +366,23 @@ const BarChart = ({
   };
 
   const getVisibleEdgeIndexes = (dataIndex) => {
-    let first = -1;
-    let last = -1;
+    let posFirst = -1;
+    let posLast = -1;
+    let negFirst = -1;
+    let negLast = -1;
 
     sortedSeries.forEach((seriesItem, idx) => {
       const value = Number(seriesItem.data?.[dataIndex] || 0);
       if (value > 0) {
-        if (first === -1) first = idx;
-        last = idx;
+        if (posFirst === -1) posFirst = idx;
+        posLast = idx;
+      } else if (value < 0) {
+        if (negFirst === -1) negFirst = idx;
+        negLast = idx;
       }
     });
 
-    return { first, last };
+    return { posFirst, posLast, negFirst, negLast };
   };
 
   const [activeBar, setActiveBar] = React.useState("");
@@ -483,6 +501,10 @@ const BarChart = ({
           .sort((a, b) => b.value - a.value);
 
         const total = visibleParams.reduce((sum, p) => sum + p.value, 0);
+        const absTotal = visibleParams.reduce(
+          (sum, p) => sum + Math.abs(p.value),
+          0,
+        );
 
         if (visibleParams.length === 0) return "";
 
@@ -494,13 +516,15 @@ const BarChart = ({
             ${visibleParams
               .map((p) => {
                 const percent =
-                  total > 0 ? ((p.value / total) * 100).toFixed(2) : 0;
+                  absTotal > 0
+                    ? ((Math.abs(p.value) / absTotal) * 100).toFixed(2)
+                    : 0;
                 return `
                 <div style="margin: 2px 0; display: flex; align-items: center;">
                   ${p.marker}
                   <span style="font-weight: 500; font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px; margin-right: 4px; color: rgba(0, 0, 0, 0.7);">${LABEL_METRIC[p.seriesName] || p.seriesName}:</span> 
                   <span style="font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px; font-weight: 400; color: rgba(0, 0, 0, 0.7);">
-                    ${p.value.toLocaleString(undefined, { maximumFractionDigits: showPercent ? 2 : formatterValue })}${showPercent ? "%" : ""} ${suffix} ${topSeriesIndex != 0 ? ` <span style="font-size: ${!screenMd ? (!screenLg ? "11" : "10.5") : "10"}px;">(${percent}%)</span>` : ""}
+                    ${(isPercent && p.value > 0 ? "+" : "") + p.value.toLocaleString(undefined, { maximumFractionDigits: showPercent || isPercent ? 2 : formatterValue })}${showPercent || isPercent ? "%" : ""} ${suffix} ${topSeriesIndex != 0 ? ` <span style="font-size: ${!screenMd ? (!screenLg ? "11" : "10.5") : "10"}px;">(${percent}%)</span>` : ""}
                   </span>
                 </div>
               `;
@@ -511,7 +535,7 @@ const BarChart = ({
                 ? `
               <hr style="margin: ${!screenMd ? (!screenLg ? "5" : "4.5") : "4"}px 0; border: none; height: 1px; background: rgba(0, 0, 0, 0.1);">
               <div style="font-weight: 600; color: #059669; font-size: ${!screenMd ? (!screenLg ? "12" : "11") : "10.5"}px;">
-                <span>Tổng:</span> <span>${total.toLocaleString(undefined, { maximumFractionDigits: formatterValue })}${showPercent ? "%" : ""} ${suffix}</span>
+                <span>Tổng:</span> <span>${total.toLocaleString(undefined, { maximumFractionDigits: showPercent || isPercent ? 2 : formatterValue })}${showPercent || isPercent ? "%" : ""} ${suffix}</span>
               </div>
             `
                 : ""
@@ -699,8 +723,8 @@ const BarChart = ({
           },
           axisLabel: {
             formatter: (v) =>
-              (showPercent
-                ? `${Number(v).toFixed(percentDigits)}%`
+              (showPercent || isPercent
+                ? `${v}%`
                 : !screenMd
                   ? v.toLocaleString(undefined, { maximumFractionDigits: 0 })
                   : formatKMB(v)) +
@@ -796,8 +820,8 @@ const BarChart = ({
           },
           axisLabel: {
             formatter: (v) =>
-              (showPercent
-                ? `${Number(v).toFixed(2)}%`
+              (showPercent || isPercent
+                ? `${v}%`
                 : !screenMd
                   ? v.toLocaleString(undefined, { maximumFractionDigits: 0 })
                   : formatKMB(v)) +
@@ -832,19 +856,28 @@ const BarChart = ({
           ? s.name
           : sortedLabels[dataIndex].replace("\n", " ");
 
-        const { first, last } = getVisibleEdgeIndexes(dataIndex);
+        const { posFirst, posLast, negFirst, negLast } =
+          getVisibleEdgeIndexes(dataIndex);
         const numValue = Number(value || 0);
         const isActive = activeBar === activeSeries;
 
         let barBorderRadius = [0, 0, 0, 0];
 
         if (numValue > 0) {
-          if (first === last) {
+          if (posFirst === posLast) {
             barBorderRadius = isHorizontal ? [8, 8, 8, 8] : [8, 8, 0, 0];
-          } else if (idx === first) {
+          } else if (idx === posFirst) {
             barBorderRadius = isHorizontal ? [8, 0, 0, 8] : [0, 0, 0, 0];
-          } else if (idx === last) {
+          } else if (idx === posLast) {
             barBorderRadius = isHorizontal ? [0, 8, 8, 0] : [8, 8, 0, 0];
+          }
+        } else if (numValue < 0) {
+          if (negFirst === negLast) {
+            barBorderRadius = isHorizontal ? [8, 8, 8, 8] : [0, 0, 8, 8];
+          } else if (idx === negFirst) {
+            barBorderRadius = isHorizontal ? [0, 8, 8, 0] : [0, 0, 0, 0];
+          } else if (idx === negLast) {
+            barBorderRadius = isHorizontal ? [8, 0, 0, 8] : [0, 0, 8, 8];
           }
         }
 
@@ -872,6 +905,14 @@ const BarChart = ({
               : inActiveBar && crossFilters?.main === keyChart
                 ? 0.5
                 : 1,
+            ...(!showPercent && numValue < 0
+              ? {
+                  position: isHorizontal ? "left" : "bottom",
+                  offset: isHorizontal
+                    ? [!screenMd ? (!screenLg ? -3 : -2) : 0, 0]
+                    : [0, !screenMd ? (!screenLg ? 3 : 2) : 0],
+                }
+              : {}),
           },
           emphasis: {
             label: {
@@ -905,46 +946,59 @@ const BarChart = ({
 
           // Tính tổng của các series đang hiển thị
           let total = 0;
-          let highestVisibleIndex = -1;
+          let absTotal = 0;
+          let highestPositiveIndex = -1;
+          let highestNegativeIndex = -1;
 
           // Lấy option hiện tại để check series nào đang visible
           const currentOption = chartInstance.getOption();
           const legendSelected = currentOption.legend?.[0]?.selected || {};
 
-          // Duyệt từ cuối lên để tìm series cao nhất đang visible
-          for (let i = sortedSeries.length - 1; i >= 0; i--) {
-            const seriesName = sortedSeries[i].name;
-            const value = Number(sortedSeries[i].data?.[dataIndex] || 0);
-
-            if (legendSelected[seriesName] !== false && value > 0) {
-              highestVisibleIndex = i;
-              break;
-            }
-          }
-
-          // Tính tổng các series visible
+          // Tính tổng các series visible và tìm series ngoài cùng cho cả phần dương / âm
           sortedSeries.forEach((ss, i) => {
             const seriesName = ss.name;
             if (legendSelected[seriesName] !== false) {
-              total += ss.data[dataIndex] || 0;
+              const value = Number(ss.data?.[dataIndex] || 0);
+              total += value;
+              absTotal += Math.abs(value);
+              if (value > 0) highestPositiveIndex = i;
+              if (value < 0) highestNegativeIndex = i;
             }
           });
-          const currentValue =
-            sortedSeries[seriesIndex]?.data?.[dataIndex] || 0;
-          if (total <= 0 || currentValue <= 0) return "";
-          const percent = ((currentValue / total) * 100).toFixed(2);
+
+          const currentValue = Number(
+            sortedSeries[seriesIndex]?.data?.[dataIndex] || 0,
+          );
+          if (currentValue === 0 || absTotal === 0) return "";
 
           if (showPercent) {
+            const percent = ((Math.abs(currentValue) / absTotal) * 100).toFixed(
+              2,
+            );
             return `${percent}%`;
           }
 
-          if (seriesIndex === highestVisibleIndex && total > 0) {
+          const targetSeriesIndex =
+            total >= 0
+              ? highestPositiveIndex !== -1
+                ? highestPositiveIndex
+                : highestNegativeIndex
+              : highestNegativeIndex !== -1
+                ? highestNegativeIndex
+                : highestPositiveIndex;
+
+          if (
+            seriesIndex === targetSeriesIndex &&
+            (total !== 0 || absTotal > 0)
+          ) {
             return (
-              (!screenMd || formatterValue > 0
-                ? total.toLocaleString(undefined, {
-                    maximumFractionDigits: formatterValue,
-                  })
-                : formatKMB(total)) +
+              (!screenMd || formatterValue > 0 || isPercent
+                ? (isPercent && total > 0 ? "+" : "") +
+                  total.toLocaleString(undefined, {
+                    maximumFractionDigits: isPercent ? 2 : formatterValue,
+                  }) +
+                  (isPercent ? "%" : "")
+                : (total < 0 ? "-" : "") + formatKMB(Math.abs(total))) +
               " " +
               suffix
             );

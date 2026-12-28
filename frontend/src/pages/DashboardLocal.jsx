@@ -31,6 +31,8 @@ import HeatMap from "../components/charts/HeatMap";
 import { transformApiHeatMapData } from "../utils/transformApiHeatMap";
 import { LABEL_LOCAL } from "../utils/label";
 import PivotTableChart from "../components/charts/PivotTableChart";
+import BubbleChart from "../components/charts/BubbleChart";
+import { transformBubbleChartData } from "../utils/transformApiBubbleChart";
 import {
   useDarkMode,
   useIsOpen,
@@ -222,6 +224,28 @@ const DashboardContent = () => {
                           />
                         </div>
                         <div className="w-full pb-6 max-lg:pb-5 max-md:pb-4">
+                          <BubbleChart
+                            data={useMemo(
+                              () =>
+                                !dashboard.isLoading.chart1309Data
+                                  ? transformBubbleChartData(
+                                      dashboard.chart1309Data?.data,
+                                      dashboard.chart1309Data?.colnames,
+                                    )
+                                  : "isLoading",
+                              [dashboard.isLoading.chart1309Data],
+                            )}
+                            height={450}
+                            fontFamily={CUSTOM_CHART.allChart.fontFamily}
+                            nameChart={"Quy mô tiếp cận & tiêu thụ của Kênh"}
+                            description={false}
+                            refetch={useCallback(
+                              () => dashboard.refetch("chart1309Data"),
+                              [dashboard.isLoading.chart1309Data],
+                            )}
+                          />
+                        </div>
+                        <div className="w-full pb-6 max-lg:pb-5 max-md:pb-4">
                           <LineChart
                             data={useMemo(
                               () =>
@@ -253,6 +277,38 @@ const DashboardContent = () => {
                             refetch={useCallback(
                               () => dashboard.refetch("chart1325Data"),
                               [dashboard.isLoading.chart1325Data],
+                            )}
+                          />
+                        </div>
+                        <div className="w-full pb-6 max-lg:pb-5 max-md:pb-4">
+                          <BarChart
+                            data={useMemo(
+                              () =>
+                                !dashboard.isLoading.chart1316Data
+                                  ? transformBarChartData(
+                                      dashboard.chart1316Data?.data,
+                                      dashboard.chart1316Data?.colnames,
+                                    )
+                                  : "isLoading",
+                              [dashboard.isLoading.chart1316Data],
+                            )}
+                            height={CUSTOM_CHART.barChart.height}
+                            fontSize={CUSTOM_CHART.barChart.fontSize}
+                            fontFamily={CUSTOM_CHART.allChart.fontFamily}
+                            colors={
+                              CUSTOM_CHART.barChart.barChartArea.rating.color
+                            }
+                            maxVisibleItems={true}
+                            fontWeight={CUSTOM_CHART.barChart.fontWeight}
+                            nameChart={"% Thay đổi so với cùng ngày tuần trước"}
+                            description={false}
+                            orientation={""}
+                            stack={true}
+                            isPercent={true}
+                            colorZoom="red"
+                            refetch={useCallback(
+                              () => dashboard.refetch("chart1316Data"),
+                              [dashboard.isLoading.chart1316Data],
                             )}
                           />
                         </div>

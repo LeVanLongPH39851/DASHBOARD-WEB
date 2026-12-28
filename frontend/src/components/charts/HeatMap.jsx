@@ -77,7 +77,7 @@ const HeatmapChart = ({
   height = 420,
 
   fontSize = DEFAULT_FONT_SIZE,
-  fontFamily = "Inter, Arial, sans-serif",
+  fontFamily = '"Be Vietnam Pro", sans-serif',
   fontWeight = DEFAULT_FONT_WEIGHT,
 
   nameChart = "",

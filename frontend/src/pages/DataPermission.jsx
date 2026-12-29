@@ -109,8 +109,6 @@ const DataPermissionContent = () => {
     users: [],
     dashboards: [],
   });
-  console.log(metadata);
-
   const [loadError, setLoadError] = useState("");
   const [toast, setToast] = useState(null);
 
@@ -164,6 +162,19 @@ const DataPermissionContent = () => {
         getDataPermissionMetadata(),
         getDataPermissions(),
       ]);
+
+      if (
+        !metaRes ||
+        typeof metaRes !== "object" ||
+        metaRes.status !== "success" ||
+        !listRes ||
+        typeof listRes !== "object" ||
+        listRes.status !== "success"
+      ) {
+        throw new Error(
+          "Phản hồi API /api/data-permissions không hợp lệ (kiểm tra cấu hình proxy Nginx)",
+        );
+      }
 
       setMetadata({
         is_system: Boolean(metaRes?.is_system),

@@ -121,7 +121,6 @@ async function getMetadataController(req, res) {
       can_view_all_dashboards: canViewAll,
       users: metadata.users || [],
       dashboards,
-      column_options: metadata.column_options || [],
     };
 
     await cacheService.setCache(cacheKey, responseData);

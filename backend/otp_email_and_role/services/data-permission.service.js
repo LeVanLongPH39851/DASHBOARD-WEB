@@ -27,27 +27,6 @@ const { AUDIT_ACTIONS, logAudit } = require("./audit.service");
 const COLUMN_NAME_REGEX = /^[A-Za-z0-9_.\s/-]{1,100}$/;
 const ALLOWED_OPERATORS = ["IN", "NOT IN"];
 
-const PRESET_COLUMN_OPTIONS = Object.freeze([
-  { value: "channel_name_tvd", label: "Kênh (channel_name_tvd)" },
-  { value: "province", label: "Tỉnh/TP (province)" },
-  { value: "province_name", label: "Tỉnh/TP Địa phương (province_name)" },
-  { value: "regional_name", label: "Vùng (regional_name)" },
-  { value: "key_city", label: "Thành phố lớn (key_city)" },
-  { value: "firstlevel_vn", label: "Thể loại (firstlevel_vn)" },
-  { value: "program_name", label: "Chương trình (program_name)" },
-  { value: "time_band", label: "Khung giờ (time_band)" },
-  { value: "days_of_week", label: "Ngày trong tuần (days_of_week)" },
-  { value: "event_category_name", label: "Live / TimeShift (event_category_name)" },
-  { value: "brand", label: "Nhãn hàng (brand)" },
-  { value: "product", label: "Sản phẩm (product)" },
-  { value: "advertiser", label: "Nhà quảng cáo (advertiser)" },
-  { value: "campaign_name", label: "Chiến dịch (campaign_name)" },
-  { value: "ott", label: "OTT (ott)" },
-  { value: "country", label: "Quốc gia (country)" },
-  { value: "platform", label: "Nền tảng / Thiết bị (platform)" },
-  { value: "source", label: "Nguồn (source)" },
-]);
-
 function parsePositiveIntArray(input) {
   if (!Array.isArray(input)) return [];
   return Array.from(
@@ -301,7 +280,6 @@ async function getMetadata(actorUserId) {
     allowed_dashboard_ids: actor.isSystem
       ? []
       : (dashAccess.dashboardIds || []).map(Number),
-    column_options: PRESET_COLUMN_OPTIONS,
   };
 }
 
@@ -333,7 +311,9 @@ function mapRuleRow(row, userDetailsMap, actor = null) {
     created_by: createdById,
     created_by_info: userDetailsMap.get(createdById) || null,
     updated_by: updatedById,
-    updated_by_info: updatedById ? userDetailsMap.get(updatedById) || null : null,
+    updated_by_info: updatedById
+      ? userDetailsMap.get(updatedById) || null
+      : null,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -369,7 +349,9 @@ async function listDataPermissions(actorUserId) {
 }
 
 async function validateRuleInput(actor, rawPayload = {}, excludeRuleId = null) {
-  const ruleName = String(rawPayload.rule_name ?? rawPayload.ruleName ?? "").trim();
+  const ruleName = String(
+    rawPayload.rule_name ?? rawPayload.ruleName ?? "",
+  ).trim();
   const description = String(rawPayload.description ?? "").trim() || null;
   const columnName = String(
     rawPayload.column_name ?? rawPayload.columnName ?? "",
@@ -476,7 +458,9 @@ async function validateRuleInput(actor, rawPayload = {}, excludeRuleId = null) {
   if (actor.isSystem) {
     const forbiddenPeerOrSelfUsers = userIds.filter((uid) => {
       const info = userSummaryMap.get(uid);
-      return uid === actor.actorUserId || !info || info.maxRank >= actor.actorRank;
+      return (
+        uid === actor.actorUserId || !info || info.maxRank >= actor.actorRank
+      );
     });
     if (forbiddenPeerOrSelfUsers.length > 0) {
       throw createHttpError(
@@ -511,9 +495,7 @@ async function validateRuleInput(actor, rawPayload = {}, excludeRuleId = null) {
       actor.actorUserId,
     );
 
-    const allowedDashSet = new Set(
-      (dashAccess.dashboardIds || []).map(Number),
-    );
+    const allowedDashSet = new Set((dashAccess.dashboardIds || []).map(Number));
     const unauthorizedDashboards = dashboardIds.filter(
       (did) => !allowedDashSet.has(did),
     );

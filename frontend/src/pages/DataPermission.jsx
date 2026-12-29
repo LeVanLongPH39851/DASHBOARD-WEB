@@ -109,6 +109,8 @@ const DataPermissionContent = () => {
     users: [],
     dashboards: [],
   });
+  console.log(metadata);
+
   const [loadError, setLoadError] = useState("");
   const [toast, setToast] = useState(null);
 
@@ -729,208 +731,70 @@ const DataPermissionContent = () => {
 
       <main className="flex-1 w-full max-w-[1600px] mx-auto px-8 max-lg:px-6 max-md:px-4 py-6 max-lg:py-4.5 max-md:py-3">
         <div className="space-y-5 max-lg:space-y-4 max-md:space-y-3">
-            {/* Executive Header & KPI Bar */}
-            <section className="shine-auto animate-fade-up relative overflow-hidden rounded-2xl bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 p-6 max-lg:p-4.5 max-md:p-3.5 shadow-component">
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#20A7C9] via-[#7367f0] to-[#0cb7a9] animate-gradient-shift" />
+          {/* Executive Header & KPI Bar */}
+          <section className="shine-auto animate-fade-up relative overflow-hidden rounded-2xl bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 p-6 max-lg:p-4.5 max-md:p-3.5 shadow-component">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#20A7C9] via-[#7367f0] to-[#0cb7a9] animate-gradient-shift" />
 
-              <div className="flex flex-row max-md:flex-col items-center max-md:items-start justify-between gap-4 max-lg:gap-3 max-md:gap-2.5 pb-5 max-lg:pb-3.5 mb-5 max-lg:mb-3.5 border-b border-border-black-10 dark:border-background-white-15">
-                <div className="flex items-center gap-4 max-lg:gap-3">
-                  <div className="relative w-12 h-12 max-lg:w-10 max-lg:h-10 rounded-2xl p-[2px] overflow-hidden shrink-0 shadow-sm">
-                    <div className="pointer-events-none absolute -inset-1/2 bg-[conic-gradient(from_0deg,#20A7C9,#7367f0,#f2994a,#2fc4c6,#20A7C9)] animate-spin-slow opacity-90" />
-                    <div className="relative w-full h-full rounded-[14px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white flex items-center justify-center">
-                      <svg
-                        className="w-6 h-6 max-lg:w-5 max-lg:h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        viewBox="0 0 24 24"
-                      >
-                        <ellipse cx="12" cy="5" rx="8" ry="3" />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4 11v6c0 1.66 3.58 3 8 3 .73 0 1.44-.04 2.11-.11M18 15l2 2 4-4"
-                        />
-                      </svg>
-                    </div>
+            <div className="flex flex-row max-md:flex-col items-center max-md:items-start justify-between gap-4 max-lg:gap-3 max-md:gap-2.5 pb-5 max-lg:pb-3.5 mb-5 max-lg:mb-3.5 border-b border-border-black-10 dark:border-background-white-15">
+              <div className="flex items-center gap-4 max-lg:gap-3">
+                <div className="relative w-12 h-12 max-lg:w-10 max-lg:h-10 rounded-2xl p-[2px] overflow-hidden shrink-0 shadow-sm">
+                  <div className="pointer-events-none absolute -inset-1/2 bg-[conic-gradient(from_0deg,#20A7C9,#7367f0,#f2994a,#2fc4c6,#20A7C9)] animate-spin-slow opacity-90" />
+                  <div className="relative w-full h-full rounded-[14px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white flex items-center justify-center">
+                    <svg
+                      className="w-6 h-6 max-lg:w-5 max-lg:h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <ellipse cx="12" cy="5" rx="8" ry="3" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 11v6c0 1.66 3.58 3 8 3 .73 0 1.44-.04 2.11-.11M18 15l2 2 4-4"
+                      />
+                    </svg>
                   </div>
+                </div>
 
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 max-lg:gap-1.5">
-                      <h1 className="text-2xl max-lg:text-xl max-md:text-lg font-bold text-color-black-100 dark:text-color-white-90 tracking-tight">
-                        Phân quyền dữ liệu
-                      </h1>
-                      <span
-                        style={{ animationDelay: "100ms" }}
-                        className="animate-pop-in inline-flex items-center gap-1.5 px-2.5 max-lg:px-2 py-0.5 rounded-full text-[11px] max-lg:text-[10px] font-semibold bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] border border-[#21b8b8]/30"
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0cb7a9] animate-pulse" />
-                        {isSystemScope
-                          ? "Admin AMI · Toàn hệ thống"
-                          : "Super Admin · Theo phạm vi quản lý"}
-                      </span>
-                    </div>
-                    <p className="text-xs max-lg:text-[11px] text-color-black-50 dark:text-color-white-50 mt-0.5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 max-lg:gap-1.5">
+                    <h1 className="text-2xl max-lg:text-xl max-md:text-lg font-bold text-color-black-100 dark:text-color-white-90 tracking-tight">
+                      Phân quyền dữ liệu
+                    </h1>
+                    <span
+                      style={{ animationDelay: "100ms" }}
+                      className="animate-pop-in inline-flex items-center gap-1.5 px-2.5 max-lg:px-2 py-0.5 rounded-full text-[11px] max-lg:text-[10px] font-semibold bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] border border-[#21b8b8]/30"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0cb7a9] animate-pulse" />
                       {isSystemScope
-                        ? "Xem và thêm, sửa, xóa toàn bộ phân quyền dữ liệu trên hệ thống (áp dụng cho user cấp dưới, trừ chính bạn và Admin AMI cùng cấp)."
-                        : "Chỉ xem và thêm, sửa, xóa các phân quyền dữ liệu do chính bạn tạo (áp dụng cho user bạn tạo và dashboard bạn quản lý/được xem)."}
-                    </p>
+                        ? "Admin AMI · Toàn hệ thống"
+                        : "Super Admin · Theo phạm vi quản lý"}
+                    </span>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 max-lg:gap-2 self-auto max-md:self-start shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => fetchAllData(true)}
-                    disabled={refreshing}
-                    className="group/refresh inline-flex items-center gap-1.5 px-3.5 max-lg:px-2.5 py-2 max-lg:py-1.5 rounded-xl border border-border-black-10 dark:border-background-white-15 bg-background-dashboard dark:bg-background-white-8 hover:border-color-neotam hover:-translate-y-0.5 text-color-black-70 dark:text-color-white-80 text-xs max-lg:text-[11px] font-semibold transition-all duration-200 cursor-pointer disabled:opacity-60"
-                    title="Làm mới dữ liệu"
-                  >
-                    <svg
-                      className={`w-3.5 h-3.5 transition-transform duration-500 group-hover/refresh:rotate-180 ${refreshing ? "animate-spin text-[#20A7C9]" : ""}`}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"
-                      />
-                    </svg>
-                    <span>Làm mới</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={openCreateModal}
-                    disabled={loading}
-                    className="shine relative overflow-hidden inline-flex items-center gap-1.5 px-4 max-lg:px-3 py-2 max-lg:py-1.5 rounded-xl bg-gradient-to-r from-[#20A7C9] to-[#2fc4c6] text-white text-xs max-lg:text-[11px] font-bold shadow-xs hover:opacity-95 hover:-translate-y-0.5 disabled:opacity-60 transition-all duration-200 cursor-pointer"
-                  >
-                    <svg
-                      className="w-4 h-4 max-lg:w-3.5 max-lg:h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 4.5v15m7.5-7.5h-15"
-                      />
-                    </svg>
-                    <span>Tạo phân quyền mới</span>
-                  </button>
+                  <p className="text-xs max-lg:text-[11px] text-color-black-50 dark:text-color-white-50 mt-0.5">
+                    {isSystemScope
+                      ? "Xem và thêm, sửa, xóa toàn bộ phân quyền dữ liệu trên hệ thống (áp dụng cho user cấp dưới, trừ chính bạn và Admin AMI cùng cấp)."
+                      : "Chỉ xem và thêm, sửa, xóa các phân quyền dữ liệu do chính bạn tạo (áp dụng cho user bạn tạo và dashboard bạn quản lý/được xem)."}
+                  </p>
                 </div>
               </div>
 
-              {/* 3 KPI Stat Cards */}
-              <div className="grid grid-cols-3 max-md:grid-cols-1 gap-3.5 max-lg:gap-2.5 max-md:gap-1.5">
-                <div
-                  style={{ animationDelay: "80ms" }}
-                  className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#20A7C9]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+              <div className="flex items-center gap-2.5 max-lg:gap-2 self-auto max-md:self-start shrink-0">
+                <button
+                  type="button"
+                  onClick={() => fetchAllData(true)}
+                  disabled={refreshing}
+                  className="group/refresh inline-flex items-center gap-1.5 px-3.5 max-lg:px-2.5 py-2 max-lg:py-1.5 rounded-xl border border-border-black-10 dark:border-background-white-15 bg-background-dashboard dark:bg-background-white-8 hover:border-color-neotam hover:-translate-y-0.5 text-color-black-70 dark:text-color-white-80 text-xs max-lg:text-[11px] font-semibold transition-all duration-200 cursor-pointer disabled:opacity-60"
+                  title="Làm mới dữ liệu"
                 >
-                  <div>
-                    <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
-                      Tổng quy tắc
-                    </p>
-                    <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-black-100 dark:text-color-white-90 mt-0.5">
-                      {kpiStats.total}
-                    </p>
-                  </div>
-                  <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 6h16M4 12h16M4 18h10"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                <div
-                  style={{ animationDelay: "140ms" }}
-                  className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#0cb7a9]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
-                >
-                  <div>
-                    <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
-                      Đang bật
-                    </p>
-                    <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-neotam dark:text-[#5bd6d8] mt-0.5">
-                      {kpiStats.active}
-                    </p>
-                  </div>
-                  <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                <div
-                  style={{ animationDelay: "200ms" }}
-                  className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#eb5757]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
-                >
-                  <div>
-                    <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
-                      Đang tạm tắt
-                    </p>
-                    <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-rating dark:text-[#f87171] mt-0.5">
-                      {kpiStats.inactive}
-                    </p>
-                  </div>
-                  <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-rating dark:bg-[#eb5757]/20 text-color-rating dark:text-[#f87171] flex items-center justify-center shrink-0">
-                    <svg
-                      className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M10 9v6m4-6v6m7-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
-                      />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Filter & Search Command Bar */}
-            <section
-              style={{ animationDelay: "120ms" }}
-              className="animate-fade-up flex flex-row max-md:flex-col items-center max-md:items-stretch justify-between gap-3 max-lg:gap-2.5 max-md:gap-2 p-4 max-lg:p-3 max-md:p-2.5 rounded-2xl bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 shadow-component"
-            >
-              <div className="relative flex-1 max-w-md max-md:max-w-none">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 max-lg:pl-3 max-md:pl-2.5 pointer-events-none text-color-black-50 dark:text-color-white-50">
                   <svg
-                    className="w-4 h-4 max-lg:w-3.5 max-lg:h-3 max-md:w-3 max-md:h-3"
+                    className={`w-3.5 h-3.5 transition-transform duration-500 group-hover/refresh:rotate-180 ${refreshing ? "animate-spin text-[#20A7C9]" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -939,533 +803,669 @@ const DataPermissionContent = () => {
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 0 0 4.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 0 1-15.357-2m15.357 2H15"
                     />
                   </svg>
-                </span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm tên quy tắc, cột, giá trị (VTV2...), user, dashboard..."
-                  className="w-full pl-9 max-lg:pl-8 max-md:pl-7 pr-8 max-lg:pr-7 max-md:pr-6 py-2 max-lg:py-1.5 max-md:py-1 rounded-xl text-sm max-lg:text-xs max-md:text-[11px] bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-100 dark:text-color-white-90 placeholder:text-color-black-50 dark:placeholder:text-color-white-50 focus:outline-none focus:border-color-neotam transition"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 max-lg:pr-2.5 text-color-black-50 hover:text-color-black-100 dark:text-color-white-50 dark:hover:text-color-white-90 cursor-pointer text-xs"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
+                  <span>Làm mới</span>
+                </button>
 
-              <div className="flex flex-wrap items-center gap-2 max-lg:gap-1.5 max-md:gap-1.5">
-                <select
-                  value={dashboardFilter}
-                  onChange={(e) => setDashboardFilter(e.target.value)}
-                  className="max-w-[220px] max-md:max-w-none max-md:flex-1 px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
-                >
-                  <option
-                    value="all"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    Tất cả Dashboard
-                  </option>
-                  {isSystemScope && (
-                    <option
-                      value="__all_dashboards__"
-                      className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                    >
-                      Áp dụng toàn bộ Dashboard
-                    </option>
-                  )}
-                  {metadata.dashboards.map((dash) => (
-                    <option
-                      key={dash.id}
-                      value={String(dash.id)}
-                      className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                    >
-                      {dash.dashboard_title}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  value={operatorFilter}
-                  onChange={(e) => setOperatorFilter(e.target.value)}
-                  className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
-                >
-                  <option
-                    value="all"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    Mọi điều kiện
-                  </option>
-                  <option
-                    value="IN"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    IN (Cho phép)
-                  </option>
-                  <option
-                    value="NOT IN"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    NOT IN (Loại trừ)
-                  </option>
-                </select>
-
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
-                >
-                  <option
-                    value="all"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    Mọi trạng thái
-                  </option>
-                  <option
-                    value="active"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    Đang bật
-                  </option>
-                  <option
-                    value="inactive"
-                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
-                  >
-                    Tạm tắt
-                  </option>
-                </select>
-
-                {hasActiveFilter && (
-                  <button
-                    type="button"
-                    onClick={clearAllFilters}
-                    className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold text-color-error hover:bg-color-error/10 transition cursor-pointer"
-                  >
-                    Đặt lại
-                  </button>
-                )}
-              </div>
-            </section>
-
-            {/* Error Banner */}
-            {loadError && (
-              <div className="p-4 max-lg:p-3 max-md:p-2.5 rounded-2xl max-lg:rounded-xl bg-background-rating dark:bg-[#eb5757]/15 border border-[#eb5757]/30 text-color-rating dark:text-[#f87171] text-xs max-lg:text-[11px] max-md:text-[10px] flex items-center justify-between gap-3">
-                <span className="font-semibold">{loadError}</span>
                 <button
                   type="button"
-                  onClick={() => fetchAllData(false)}
-                  className="text-xs max-lg:text-[11px] font-bold underline hover:no-underline shrink-0 cursor-pointer"
+                  onClick={openCreateModal}
+                  disabled={loading}
+                  className="shine relative overflow-hidden inline-flex items-center gap-1.5 px-4 max-lg:px-3 py-2 max-lg:py-1.5 rounded-xl bg-gradient-to-r from-[#20A7C9] to-[#2fc4c6] text-white text-xs max-lg:text-[11px] font-bold shadow-xs hover:opacity-95 hover:-translate-y-0.5 disabled:opacity-60 transition-all duration-200 cursor-pointer"
                 >
-                  Thử lại
+                  <svg
+                    className="w-4 h-4 max-lg:w-3.5 max-lg:h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 4.5v15m7.5-7.5h-15"
+                    />
+                  </svg>
+                  <span>Tạo phân quyền mới</span>
                 </button>
               </div>
-            )}
+            </div>
 
-            {/* Data Permissions Directory Table (giống Users.jsx, đầy đủ 3 màn & Dark Mode) */}
-            <section
-              style={{ animationDelay: "180ms" }}
-              className="animate-fade-up rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 shadow-component overflow-hidden"
-            >
-              {loading ? (
-                <div className="p-6 max-lg:p-4 max-md:p-3 flex flex-col items-center justify-center overflow-hidden">
-                  <Loading height="360px" />
-                </div>
-              ) : filteredRules.length === 0 ? (
-                <div className="py-16 max-md:py-10 flex flex-col items-center justify-center text-center px-4 animate-fade-up">
-                  <div className="w-14 h-14 max-md:w-12 max-md:h-12 rounded-2xl bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] flex items-center justify-center mb-3 animate-float-slow">
-                    <svg
-                      className="w-7 h-7 max-md:w-6 max-md:h-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      viewBox="0 0 24 24"
-                    >
-                      <ellipse cx="12" cy="5" rx="8" ry="3" />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"
-                      />
-                    </svg>
-                  </div>
-                  <h3 className="text-sm max-md:text-xs font-bold text-color-black-100 dark:text-color-white-90">
-                    {hasActiveFilter
-                      ? "Không tìm thấy quy tắc phù hợp với bộ lọc"
-                      : "Chưa có phân quyền dữ liệu nào"}
-                  </h3>
-                  <p className="text-xs max-md:text-[11px] text-color-black-50 dark:text-color-white-50 mt-1 max-w-md mx-auto">
-                    {hasActiveFilter
-                      ? "Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc để xem toàn bộ danh sách."
-                      : "Nhấn nút “Tạo phân quyền mới” để cấu hình cột dữ liệu, giá trị được xem, danh sách user và dashboard áp dụng."}
+            {/* 3 KPI Stat Cards */}
+            <div className="grid grid-cols-3 max-md:grid-cols-1 gap-3.5 max-lg:gap-2.5 max-md:gap-1.5">
+              <div
+                style={{ animationDelay: "80ms" }}
+                className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#20A7C9]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+              >
+                <div>
+                  <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
+                    Tổng quy tắc
                   </p>
-                  <div className="mt-3 flex items-center justify-center gap-2.5">
-                    {hasActiveFilter ? (
-                      <button
-                        type="button"
-                        onClick={clearAllFilters}
-                        className="px-4 py-2 rounded-xl text-xs font-semibold text-color-neotam dark:text-[#5bd6d8] bg-background-ave-reach dark:bg-[#21b8b8]/15 cursor-pointer"
-                      >
-                        Xóa bộ lọc
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={openCreateModal}
-                        className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#20A7C9] to-[#2fc4c6] cursor-pointer"
-                      >
-                        + Tạo phân quyền mới
-                      </button>
-                    )}
-                  </div>
+                  <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-black-100 dark:text-color-white-90 mt-0.5">
+                    {kpiStats.total}
+                  </p>
                 </div>
-              ) : (
-                <div className="overflow-x-auto divTable">
-                  <table className="w-full text-left text-xs max-lg:text-[11px] max-md:text-[10px] text-nowrap">
-                    <thead className="bg-background-dashboard dark:bg-background-white-8/50 text-color-black-50 dark:text-color-white-50 uppercase tracking-wider border-b border-border-black-10 dark:border-background-white-15">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          Tên phân quyền
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          Cột &amp; Giá trị
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          Dashboard áp dụng
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          User áp dụng
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          Trạng thái
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
-                        >
-                          Khởi tạo
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold text-right"
-                        >
-                          Thao tác
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border-black-10/70 dark:divide-background-white-8">
-                      {filteredRules.map((rule, idx) => {
-                        const values = rule.allowed_values || [];
-                        const dashboards = rule.dashboards || [];
-                        const users = rule.users || [];
-                        const userTotal = rule.user_ids?.length || users.length;
-                        const isToggling = togglingId === rule.id;
-                        const canManageRule = rule.can_manage !== false;
-                        const initials = getRuleInitials(rule.rule_name);
+                <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] flex items-center justify-center shrink-0">
+                  <svg
+                    className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 6h16M4 12h16M4 18h10"
+                    />
+                  </svg>
+                </div>
+              </div>
 
-                        return (
-                          <tr
-                            key={rule.id}
-                            style={{
-                              animationDelay: `${Math.min(idx * 35 + 220, 680)}ms`,
-                            }}
-                            className="animate-fade-up group/row hover:bg-background-dashboard/80 dark:hover:bg-background-white-8/50 transition-colors"
-                          >
-                            {/* Tên phân quyền (giống cột Tài khoản của Users.jsx) */}
-                            <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2">
-                              <button
-                                type="button"
-                                onClick={() => setDetailRule(rule)}
-                                className="flex items-center gap-3 max-lg:gap-2.5 max-md:gap-2 text-left cursor-pointer"
-                              >
-                                <div className="relative shrink-0">
-                                  <div className="w-9 h-9 max-lg:w-8.5 max-lg:h-8.5 max-md:w-7.5 max-md:h-7.5 rounded-xl max-lg:rounded-lg max-md:rounded-md flex items-center justify-center font-bold text-xs max-md:text-[10px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white transition-transform duration-200 group-hover/row:scale-105">
-                                    {initials}
-                                  </div>
-                                  <span
-                                    className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 max-md:w-2 max-md:h-2 rounded-full border-2 border-background-light dark:border-background-chart-dark ${
-                                      rule.is_active
-                                        ? "bg-[#0cb7a9] animate-pulse"
-                                        : "bg-color-error"
-                                    }`}
-                                  />
-                                </div>
-                                <div className="min-w-0 max-w-[230px] max-lg:max-w-[180px] max-md:max-w-[140px]">
-                                  <div className="font-bold text-color-black-100 dark:text-color-white-90 text-sm max-lg:text-[13px] max-md:text-xs truncate group-hover/row:text-color-neotam dark:group-hover/row:text-[#5bd6d8] transition-colors">
-                                    {rule.rule_name}
-                                  </div>
-                                  <p className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 truncate">
-                                    {rule.description || `Quy tắc #${rule.id}`}
-                                  </p>
-                                </div>
-                              </button>
-                            </td>
+              <div
+                style={{ animationDelay: "140ms" }}
+                className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#0cb7a9]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+              >
+                <div>
+                  <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
+                    Đang bật
+                  </p>
+                  <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-neotam dark:text-[#5bd6d8] mt-0.5">
+                    {kpiStats.active}
+                  </p>
+                </div>
+                <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark flex items-center justify-center shrink-0">
+                  <svg
+                    className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                </div>
+              </div>
 
-                            {/* Cột & Giá trị */}
-                            <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                              <div className="flex items-center gap-1.5 max-md:gap-1 flex-wrap max-w-[280px] max-lg:max-w-[220px] max-md:max-w-[180px]">
-                                <span className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-mono font-semibold bg-background-black-4 dark:bg-white/10 text-color-black-70 dark:text-color-white-80">
-                                  {rule.column_name}
-                                </span>
+              <div
+                style={{ animationDelay: "200ms" }}
+                className="animate-fade-up flex items-center justify-between p-3.5 max-lg:p-2.5 max-md:p-2 rounded-xl max-lg:rounded-lg bg-background-dashboard dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 hover:border-[#eb5757]/40 hover:-translate-y-1 hover:shadow-md transition-all duration-300"
+              >
+                <div>
+                  <p className="text-[11px] max-lg:text-[10px] max-md:text-[9.5px] font-semibold text-color-black-50 dark:text-color-white-50 uppercase tracking-wider">
+                    Đang tạm tắt
+                  </p>
+                  <p className="text-xl max-lg:text-lg max-md:text-base font-extrabold text-color-rating dark:text-[#f87171] mt-0.5">
+                    {kpiStats.inactive}
+                  </p>
+                </div>
+                <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 max-md:w-7 max-md:h-7 rounded-xl max-lg:rounded-lg bg-background-rating dark:bg-[#eb5757]/20 text-color-rating dark:text-[#f87171] flex items-center justify-center shrink-0">
+                  <svg
+                    className="w-4.5 h-4.5 max-lg:w-4 max-lg:h-4 max-md:w-3.5 max-md:h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M10 9v6m4-6v6m7-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Filter & Search Command Bar */}
+          <section
+            style={{ animationDelay: "120ms" }}
+            className="animate-fade-up flex flex-row max-md:flex-col items-center max-md:items-stretch justify-between gap-3 max-lg:gap-2.5 max-md:gap-2 p-4 max-lg:p-3 max-md:p-2.5 rounded-2xl bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 shadow-component"
+          >
+            <div className="relative flex-1 max-w-md max-md:max-w-none">
+              <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 max-lg:pl-3 max-md:pl-2.5 pointer-events-none text-color-black-50 dark:text-color-white-50">
+                <svg
+                  className="w-4 h-4 max-lg:w-3.5 max-lg:h-3 max-md:w-3 max-md:h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </span>
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm tên quy tắc, cột, giá trị (VTV2...), user, dashboard..."
+                className="w-full pl-9 max-lg:pl-8 max-md:pl-7 pr-8 max-lg:pr-7 max-md:pr-6 py-2 max-lg:py-1.5 max-md:py-1 rounded-xl text-sm max-lg:text-xs max-md:text-[11px] bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-100 dark:text-color-white-90 placeholder:text-color-black-50 dark:placeholder:text-color-white-50 focus:outline-none focus:border-color-neotam transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 max-lg:pr-2.5 text-color-black-50 hover:text-color-black-100 dark:text-color-white-50 dark:hover:text-color-white-90 cursor-pointer text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 max-lg:gap-1.5 max-md:gap-1.5">
+              <select
+                value={dashboardFilter}
+                onChange={(e) => setDashboardFilter(e.target.value)}
+                className="max-w-[220px] max-md:max-w-none max-md:flex-1 px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
+              >
+                <option
+                  value="all"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  Tất cả Dashboard
+                </option>
+                {isSystemScope && (
+                  <option
+                    value="__all_dashboards__"
+                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                  >
+                    Áp dụng toàn bộ Dashboard
+                  </option>
+                )}
+                {metadata.dashboards.map((dash) => (
+                  <option
+                    key={dash.id}
+                    value={String(dash.id)}
+                    className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                  >
+                    {dash.dashboard_title}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={operatorFilter}
+                onChange={(e) => setOperatorFilter(e.target.value)}
+                className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
+              >
+                <option
+                  value="all"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  Mọi điều kiện
+                </option>
+                <option
+                  value="IN"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  IN (Cho phép)
+                </option>
+                <option
+                  value="NOT IN"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  NOT IN (Loại trừ)
+                </option>
+              </select>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-background-search dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 focus:outline-none focus:border-color-neotam cursor-pointer"
+              >
+                <option
+                  value="all"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  Mọi trạng thái
+                </option>
+                <option
+                  value="active"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  Đang bật
+                </option>
+                <option
+                  value="inactive"
+                  className="bg-background-light dark:bg-background-dark text-color-black-100 dark:text-color-white-90"
+                >
+                  Tạm tắt
+                </option>
+              </select>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="px-3 max-lg:px-2.5 max-md:px-2 py-1.5 max-lg:py-1 max-md:py-1 rounded-xl text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold text-color-error hover:bg-color-error/10 transition cursor-pointer"
+                >
+                  Đặt lại
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Error Banner */}
+          {loadError && (
+            <div className="p-4 max-lg:p-3 max-md:p-2.5 rounded-2xl max-lg:rounded-xl bg-background-rating dark:bg-[#eb5757]/15 border border-[#eb5757]/30 text-color-rating dark:text-[#f87171] text-xs max-lg:text-[11px] max-md:text-[10px] flex items-center justify-between gap-3">
+              <span className="font-semibold">{loadError}</span>
+              <button
+                type="button"
+                onClick={() => fetchAllData(false)}
+                className="text-xs max-lg:text-[11px] font-bold underline hover:no-underline shrink-0 cursor-pointer"
+              >
+                Thử lại
+              </button>
+            </div>
+          )}
+
+          {/* Data Permissions Directory Table (giống Users.jsx, đầy đủ 3 màn & Dark Mode) */}
+          <section
+            style={{ animationDelay: "180ms" }}
+            className="animate-fade-up rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-chart-dark border border-border-black-10 dark:border-background-white-15 shadow-component overflow-hidden"
+          >
+            {loading ? (
+              <div className="p-6 max-lg:p-4 max-md:p-3 flex flex-col items-center justify-center overflow-hidden">
+                <Loading height="360px" />
+              </div>
+            ) : filteredRules.length === 0 ? (
+              <div className="py-16 max-md:py-10 flex flex-col items-center justify-center text-center px-4 animate-fade-up">
+                <div className="w-14 h-14 max-md:w-12 max-md:h-12 rounded-2xl bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] flex items-center justify-center mb-3 animate-float-slow">
+                  <svg
+                    className="w-7 h-7 max-md:w-6 max-md:h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    viewBox="0 0 24 24"
+                  >
+                    <ellipse cx="12" cy="5" rx="8" ry="3" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-sm max-md:text-xs font-bold text-color-black-100 dark:text-color-white-90">
+                  {hasActiveFilter
+                    ? "Không tìm thấy quy tắc phù hợp với bộ lọc"
+                    : "Chưa có phân quyền dữ liệu nào"}
+                </h3>
+                <p className="text-xs max-md:text-[11px] text-color-black-50 dark:text-color-white-50 mt-1 max-w-md mx-auto">
+                  {hasActiveFilter
+                    ? "Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc để xem toàn bộ danh sách."
+                    : "Nhấn nút “Tạo phân quyền mới” để cấu hình cột dữ liệu, giá trị được xem, danh sách user và dashboard áp dụng."}
+                </p>
+                <div className="mt-3 flex items-center justify-center gap-2.5">
+                  {hasActiveFilter ? (
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-color-neotam dark:text-[#5bd6d8] bg-background-ave-reach dark:bg-[#21b8b8]/15 cursor-pointer"
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={openCreateModal}
+                      className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#20A7C9] to-[#2fc4c6] cursor-pointer"
+                    >
+                      + Tạo phân quyền mới
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="overflow-x-auto divTable">
+                <table className="w-full text-left text-xs max-lg:text-[11px] max-md:text-[10px] text-nowrap">
+                  <thead className="bg-background-dashboard dark:bg-background-white-8/50 text-color-black-50 dark:text-color-white-50 uppercase tracking-wider border-b border-border-black-10 dark:border-background-white-15">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        Tên phân quyền
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        Cột &amp; Giá trị
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        Dashboard áp dụng
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        User áp dụng
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        Trạng thái
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold"
+                      >
+                        Khởi tạo
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 font-bold text-right"
+                      >
+                        Thao tác
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-black-10/70 dark:divide-background-white-8">
+                    {filteredRules.map((rule, idx) => {
+                      const values = rule.allowed_values || [];
+                      const dashboards = rule.dashboards || [];
+                      const users = rule.users || [];
+                      const userTotal = rule.user_ids?.length || users.length;
+                      const isToggling = togglingId === rule.id;
+                      const canManageRule = rule.can_manage !== false;
+                      const initials = getRuleInitials(rule.rule_name);
+
+                      return (
+                        <tr
+                          key={rule.id}
+                          style={{
+                            animationDelay: `${Math.min(idx * 35 + 220, 680)}ms`,
+                          }}
+                          className="animate-fade-up group/row hover:bg-background-dashboard/80 dark:hover:bg-background-white-8/50 transition-colors"
+                        >
+                          {/* Tên phân quyền (giống cột Tài khoản của Users.jsx) */}
+                          <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetailRule(rule)}
+                              className="flex items-center gap-3 max-lg:gap-2.5 max-md:gap-2 text-left cursor-pointer"
+                            >
+                              <div className="relative shrink-0">
+                                <div className="w-9 h-9 max-lg:w-8.5 max-lg:h-8.5 max-md:w-7.5 max-md:h-7.5 rounded-xl max-lg:rounded-lg max-md:rounded-md flex items-center justify-center font-bold text-xs max-md:text-[10px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white transition-transform duration-200 group-hover/row:scale-105">
+                                  {initials}
+                                </div>
                                 <span
-                                  className={`inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold ${
-                                    rule.operator === "NOT IN"
-                                      ? "bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]"
-                                      : "bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark"
+                                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 max-md:w-2 max-md:h-2 rounded-full border-2 border-background-light dark:border-background-chart-dark ${
+                                    rule.is_active
+                                      ? "bg-[#0cb7a9] animate-pulse"
+                                      : "bg-color-error"
                                   }`}
-                                >
-                                  {rule.operator === "NOT IN"
-                                    ? "NOT IN"
-                                    : "IN"}
-                                </span>
+                                />
                               </div>
-                              <div className="flex items-center gap-1 flex-wrap mt-1 max-w-[280px] max-lg:max-w-[220px] max-md:max-w-[180px]">
-                                {values.slice(0, 3).map((val) => (
+                              <div className="min-w-0 max-w-[230px] max-lg:max-w-[180px] max-md:max-w-[140px]">
+                                <div className="font-bold text-color-black-100 dark:text-color-white-90 text-sm max-lg:text-[13px] max-md:text-xs truncate group-hover/row:text-color-neotam dark:group-hover/row:text-[#5bd6d8] transition-colors">
+                                  {rule.rule_name}
+                                </div>
+                                <p className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 truncate">
+                                  {rule.description || `Quy tắc #${rule.id}`}
+                                </p>
+                              </div>
+                            </button>
+                          </td>
+
+                          {/* Cột & Giá trị */}
+                          <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            <div className="flex items-center gap-1.5 max-md:gap-1 flex-wrap max-w-[280px] max-lg:max-w-[220px] max-md:max-w-[180px]">
+                              <span className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-mono font-semibold bg-background-black-4 dark:bg-white/10 text-color-black-70 dark:text-color-white-80">
+                                {rule.column_name}
+                              </span>
+                              <span
+                                className={`inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold ${
+                                  rule.operator === "NOT IN"
+                                    ? "bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]"
+                                    : "bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark"
+                                }`}
+                              >
+                                {rule.operator === "NOT IN" ? "NOT IN" : "IN"}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 flex-wrap mt-1 max-w-[280px] max-lg:max-w-[220px] max-md:max-w-[180px]">
+                              {values.slice(0, 3).map((val) => (
+                                <span
+                                  key={val}
+                                  className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-[#20A7C9]/15 text-[#20A7C9] dark:text-[#5bd6d8]"
+                                >
+                                  {val}
+                                </span>
+                              ))}
+                              {values.length > 3 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailRule(rule)}
+                                  className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50 hover:text-color-neotam cursor-pointer"
+                                >
+                                  +{values.length - 3}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Dashboard áp dụng */}
+                          <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            {rule.apply_all_dashboards ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 max-md:px-2 py-1 max-md:py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold bg-[#7367f0]/15 text-[#7367f0] dark:text-[#a59ff8] border border-[#7367f0]/30">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#7367f0]" />
+                                Tất cả Dashboard
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-1 flex-wrap max-w-[240px] max-lg:max-w-[190px] max-md:max-w-[160px]">
+                                {dashboards.slice(0, 2).map((dash) => (
                                   <span
-                                    key={val}
-                                    className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-[#20A7C9]/15 text-[#20A7C9] dark:text-[#5bd6d8]"
+                                    key={dash.id}
+                                    className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-[#7367f0]/15 text-[#7367f0] dark:text-[#a59ff8] truncate max-w-[200px]"
                                   >
-                                    {val}
+                                    {dash.dashboard_title}
                                   </span>
                                 ))}
-                                {values.length > 3 && (
+                                {dashboards.length > 2 && (
                                   <button
                                     type="button"
                                     onClick={() => setDetailRule(rule)}
                                     className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50 hover:text-color-neotam cursor-pointer"
                                   >
-                                    +{values.length - 3}
+                                    +{dashboards.length - 2}
                                   </button>
                                 )}
                               </div>
-                            </td>
+                            )}
+                          </td>
 
-                            {/* Dashboard áp dụng */}
-                            <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                              {rule.apply_all_dashboards ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 max-md:px-2 py-1 max-md:py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold bg-[#7367f0]/15 text-[#7367f0] dark:text-[#a59ff8] border border-[#7367f0]/30">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#7367f0]" />
-                                  Tất cả Dashboard
-                                </span>
-                              ) : (
-                                <div className="flex items-center gap-1 flex-wrap max-w-[240px] max-lg:max-w-[190px] max-md:max-w-[160px]">
-                                  {dashboards.slice(0, 2).map((dash) => (
-                                    <span
-                                      key={dash.id}
-                                      className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-[#7367f0]/15 text-[#7367f0] dark:text-[#a59ff8] truncate max-w-[200px]"
-                                    >
-                                      {dash.dashboard_title}
-                                    </span>
-                                  ))}
-                                  {dashboards.length > 2 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setDetailRule(rule)}
-                                      className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-md text-[10px] max-md:text-[9px] font-semibold bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50 hover:text-color-neotam cursor-pointer"
-                                    >
-                                      +{dashboards.length - 2}
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                            </td>
+                          {/* User áp dụng */}
+                          <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetailRule(rule)}
+                              className="text-left group/users cursor-pointer"
+                            >
+                              <div className="flex items-center gap-1 flex-wrap">
+                                {users.slice(0, 2).map((u) => (
+                                  <span
+                                    key={u.id}
+                                    className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] border border-[#21b8b8]/30"
+                                  >
+                                    @{u.username || u.full_name}
+                                  </span>
+                                ))}
+                                {userTotal > 2 && (
+                                  <span className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-full text-[10px] max-md:text-[9px] font-semibold bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50">
+                                    +{userTotal - 2}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 mt-0.5 group-hover/users:text-color-neotam">
+                                Tổng: {userTotal} tài khoản
+                              </div>
+                            </button>
+                          </td>
 
-                            {/* User áp dụng */}
-                            <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                          {/* Trạng thái (pill bấm để bật/tắt nhanh, đồng bộ style Users.jsx) */}
+                          <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={Boolean(rule.is_active)}
+                              disabled={isToggling || !canManageRule}
+                              onClick={() =>
+                                canManageRule && handleToggleRule(rule)
+                              }
+                              title={
+                                !canManageRule
+                                  ? "Bạn không có quyền thay đổi quy tắc này"
+                                  : rule.is_active
+                                    ? "Nhấn để tạm tắt"
+                                    : "Nhấn để kích hoạt"
+                              }
+                              className={`inline-flex items-center gap-1.5 px-2.5 max-md:px-2 py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold transition ${
+                                canManageRule
+                                  ? "hover:opacity-85 cursor-pointer"
+                                  : "opacity-75 cursor-not-allowed"
+                              } disabled:opacity-60 ${
+                                rule.is_active
+                                  ? "bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark"
+                                  : "bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  rule.is_active
+                                    ? "bg-[#0cb7a9] animate-pulse"
+                                    : "bg-color-rating"
+                                }`}
+                              />
+                              {isToggling
+                                ? "Đang lưu..."
+                                : rule.is_active
+                                  ? "Đang bật"
+                                  : "Tạm tắt"}
+                            </button>
+                          </td>
+
+                          {/* Khởi tạo */}
+                          <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
+                            <div className="text-color-black-100 dark:text-color-white-90 font-semibold text-xs max-md:text-[11px]">
+                              {rule.created_by_info?.full_name ||
+                                rule.created_by_info?.username ||
+                                `User #${rule.created_by}`}
+                            </div>
+                            <div className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 font-mono">
+                              {formatDateTime(rule.created_at)}
+                            </div>
+                          </td>
+
+                          {/* Thao tác (icon không viền đồng bộ Users.jsx) */}
+                          <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 text-right">
+                            <div className="inline-flex items-center gap-1.5 max-md:gap-1">
                               <button
                                 type="button"
                                 onClick={() => setDetailRule(rule)}
-                                className="text-left group/users cursor-pointer"
+                                className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-ave-reach dark:text-[#5bd6d8] hover:bg-background-ave-reach dark:hover:bg-[#21b8b8]/20 transition cursor-pointer"
+                                title="Chi tiết"
                               >
-                                <div className="flex items-center gap-1 flex-wrap">
-                                  {users.slice(0, 2).map((u) => (
-                                    <span
-                                      key={u.id}
-                                      className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold bg-background-ave-reach dark:bg-[#21b8b8]/20 text-color-ave-reach dark:text-[#5bd6d8] border border-[#21b8b8]/30"
-                                    >
-                                      @{u.username || u.full_name}
-                                    </span>
-                                  ))}
-                                  {userTotal > 2 && (
-                                    <span className="inline-flex items-center px-2 max-md:px-1.5 py-0.5 rounded-full text-[10px] max-md:text-[9px] font-semibold bg-background-black-4 dark:bg-background-white-8 text-color-black-50 dark:text-color-white-50">
-                                      +{userTotal - 2}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 mt-0.5 group-hover/users:text-color-neotam">
-                                  Tổng: {userTotal} tài khoản
-                                </div>
-                              </button>
-                            </td>
-
-                            {/* Trạng thái (pill bấm để bật/tắt nhanh, đồng bộ style Users.jsx) */}
-                            <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={Boolean(rule.is_active)}
-                                disabled={isToggling || !canManageRule}
-                                onClick={() =>
-                                  canManageRule && handleToggleRule(rule)
-                                }
-                                title={
-                                  !canManageRule
-                                    ? "Bạn không có quyền thay đổi quy tắc này"
-                                    : rule.is_active
-                                      ? "Nhấn để tạm tắt"
-                                      : "Nhấn để kích hoạt"
-                                }
-                                className={`inline-flex items-center gap-1.5 px-2.5 max-md:px-2 py-0.5 rounded-full text-[11px] max-md:text-[10px] font-semibold transition ${
-                                  canManageRule
-                                    ? "hover:opacity-85 cursor-pointer"
-                                    : "opacity-75 cursor-not-allowed"
-                                } disabled:opacity-60 ${
-                                  rule.is_active
-                                    ? "bg-background-succes-type-1 dark:bg-background-succes-type-1-dark text-color-succes-type-1 dark:text-color-succes-type-1-dark"
-                                    : "bg-background-rating dark:bg-[#eb5757]/15 text-color-rating dark:text-[#f87171]"
-                                }`}
-                              >
-                                <span
-                                  className={`w-1.5 h-1.5 rounded-full ${
-                                    rule.is_active
-                                      ? "bg-[#0cb7a9] animate-pulse"
-                                      : "bg-color-rating"
-                                  }`}
-                                />
-                                {isToggling
-                                  ? "Đang lưu..."
-                                  : rule.is_active
-                                    ? "Đang bật"
-                                    : "Tạm tắt"}
-                              </button>
-                            </td>
-
-                            {/* Khởi tạo */}
-                            <td className="px-4 max-lg:px-3 max-md:px-2 py-3.5 max-lg:py-2.5 max-md:py-2">
-                              <div className="text-color-black-100 dark:text-color-white-90 font-semibold text-xs max-md:text-[11px]">
-                                {rule.created_by_info?.full_name ||
-                                  rule.created_by_info?.username ||
-                                  `User #${rule.created_by}`}
-                              </div>
-                              <div className="text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50 font-mono">
-                                {formatDateTime(rule.created_at)}
-                              </div>
-                            </td>
-
-                            {/* Thao tác (icon không viền đồng bộ Users.jsx) */}
-                            <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2 text-right">
-                              <div className="inline-flex items-center gap-1.5 max-md:gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setDetailRule(rule)}
-                                  className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-ave-reach dark:text-[#5bd6d8] hover:bg-background-ave-reach dark:hover:bg-[#21b8b8]/20 transition cursor-pointer"
-                                  title="Chi tiết"
+                                <svg
+                                  className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  viewBox="0 0 24 24"
                                 >
-                                  <svg
-                                    className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    viewBox="0 0 24 24"
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                  />
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                  />
+                                </svg>
+                              </button>
+
+                              {canManageRule && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditModal(rule)}
+                                    className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating-percent dark:text-[#a59ff8] hover:bg-background-rating-percent dark:hover:bg-[#7367f0]/20 transition cursor-pointer"
+                                    title="Chỉnh sửa"
                                   >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                    />
-                                  </svg>
-                                </button>
-
-                                {canManageRule && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => openEditModal(rule)}
-                                      className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating-percent dark:text-[#a59ff8] hover:bg-background-rating-percent dark:hover:bg-[#7367f0]/20 transition cursor-pointer"
-                                      title="Chỉnh sửa"
+                                    <svg
+                                      className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      viewBox="0 0 24 24"
                                     >
-                                      <svg
-                                        className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        viewBox="0 0 24 24"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                                        />
-                                      </svg>
-                                    </button>
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                      />
+                                    </svg>
+                                  </button>
 
-                                    <button
-                                      type="button"
-                                      onClick={() => setDeleteTarget(rule)}
-                                      className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating dark:text-[#f87171] hover:bg-background-rating dark:hover:bg-[#eb5757]/20 transition cursor-pointer"
-                                      title="Xóa"
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteTarget(rule)}
+                                    className="w-7 h-7 max-md:w-6.5 max-md:h-6.5 rounded-lg flex items-center justify-center text-color-rating dark:text-[#f87171] hover:bg-background-rating dark:hover:bg-[#eb5757]/20 transition cursor-pointer"
+                                    title="Xóa"
+                                  >
+                                    <svg
+                                      className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      viewBox="0 0 24 24"
                                     >
-                                      <svg
-                                        className="w-4 h-4 max-md:w-3.5 max-md:h-3.5"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        viewBox="0 0 24 24"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                        />
-                                      </svg>
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* Table Footer (giống Users.jsx) */}
-              <div className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3 max-lg:py-2.5 max-md:py-2 bg-background-dashboard/70 dark:bg-background-chart-dark/70 border-t border-border-black-10 dark:border-background-white-15 flex items-center justify-between text-xs max-lg:text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50">
-                <span>
-                  Hiển thị <strong>{filteredRules.length}</strong> /{" "}
-                  <strong>{rules.length}</strong> phân quyền
-                </span>
-                <span className="font-medium">VTV Ratings</span>
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                      />
+                                    </svg>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            </section>
+            )}
+
+            {/* Table Footer (giống Users.jsx) */}
+            <div className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3 max-lg:py-2.5 max-md:py-2 bg-background-dashboard/70 dark:bg-background-chart-dark/70 border-t border-border-black-10 dark:border-background-white-15 flex items-center justify-between text-xs max-lg:text-[11px] max-md:text-[10px] text-color-black-50 dark:text-color-white-50">
+              <span>
+                Hiển thị <strong>{filteredRules.length}</strong> /{" "}
+                <strong>{rules.length}</strong> phân quyền
+              </span>
+              <span className="font-medium">VTV Ratings</span>
+            </div>
+          </section>
         </div>
       </main>
 
@@ -1776,9 +1776,7 @@ const DataPermissionContent = () => {
                       <span>{formData.is_active ? "Đang bật" : "Tạm tắt"}</span>
                       <span
                         className={`w-8 h-4.5 max-lg:w-7 max-lg:h-4 rounded-full relative transition-colors ${
-                          formData.is_active
-                            ? "bg-[#0cb7a9]"
-                            : "bg-color-gray"
+                          formData.is_active ? "bg-[#0cb7a9]" : "bg-color-gray"
                         }`}
                       >
                         <span

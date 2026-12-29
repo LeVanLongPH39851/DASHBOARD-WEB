@@ -55,19 +55,6 @@ function formatDateTime(value) {
   return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
 }
 
-function getRuleInitials(ruleName) {
-  const words = String(ruleName || "PQ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0][0] || ""}${words[1][0] || ""}`.toUpperCase();
-  }
-  return String(ruleName || "PQ")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 function getUserInitials(user) {
   const name = user?.full_name || user?.username || "U";
   const parts = String(name).trim().split(/\s+/);
@@ -1195,7 +1182,6 @@ const DataPermissionContent = () => {
                       const userTotal = rule.user_ids?.length || users.length;
                       const isToggling = togglingId === rule.id;
                       const canManageRule = rule.can_manage !== false;
-                      const initials = getRuleInitials(rule.rule_name);
 
                       return (
                         <tr
@@ -1205,26 +1191,14 @@ const DataPermissionContent = () => {
                           }}
                           className="animate-fade-up group/row hover:bg-background-dashboard/80 dark:hover:bg-background-white-8/50 transition-colors"
                         >
-                          {/* Tên phân quyền (giống cột Tài khoản của Users.jsx) */}
+                          {/* Tên phân quyền */}
                           <td className="px-5 max-lg:px-3.5 max-md:px-2.5 py-3.5 max-lg:py-2.5 max-md:py-2">
                             <button
                               type="button"
                               onClick={() => setDetailRule(rule)}
-                              className="flex items-center gap-3 max-lg:gap-2.5 max-md:gap-2 text-left cursor-pointer"
+                              className="block text-left cursor-pointer"
                             >
-                              <div className="relative shrink-0">
-                                <div className="w-9 h-9 max-lg:w-8.5 max-lg:h-8.5 max-md:w-7.5 max-md:h-7.5 rounded-xl max-lg:rounded-lg max-md:rounded-md flex items-center justify-center font-bold text-xs max-md:text-[10px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white transition-transform duration-200 group-hover/row:scale-105">
-                                  {initials}
-                                </div>
-                                <span
-                                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 max-md:w-2 max-md:h-2 rounded-full border-2 border-background-light dark:border-background-chart-dark ${
-                                    rule.is_active
-                                      ? "bg-[#0cb7a9] animate-pulse"
-                                      : "bg-color-error"
-                                  }`}
-                                />
-                              </div>
-                              <div className="min-w-0 max-w-[230px] max-lg:max-w-[180px] max-md:max-w-[140px]">
+                              <div className="min-w-0 max-w-[260px] max-lg:max-w-[210px] max-md:max-w-[160px]">
                                 <div className="font-bold text-color-black-100 dark:text-color-white-90 text-sm max-lg:text-[13px] max-md:text-xs truncate group-hover/row:text-color-neotam dark:group-hover/row:text-[#5bd6d8] transition-colors">
                                   {rule.rule_name}
                                 </div>
@@ -1493,12 +1467,8 @@ const DataPermissionContent = () => {
             <div className="h-1 bg-gradient-to-r from-[#20A7C9] via-[#7367f0] to-[#0cb7a9]" />
 
             <div className="px-6 max-lg:px-4.5 max-md:px-3.5 py-4 max-lg:py-3 max-md:py-2.5 border-b border-border-black-10 dark:border-background-white-15 flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3 max-lg:gap-2.5 max-md:gap-2">
-                <div className="w-10 h-10 max-lg:w-8.5 max-lg:h-8.5 max-md:w-7.5 max-md:h-7.5 rounded-xl max-lg:rounded-lg flex items-center justify-center font-bold text-xs max-md:text-[10px] bg-gradient-to-br from-[#20A7C9] to-[#7367f0] text-white shrink-0">
-                  {getRuleInitials(detailRule.rule_name)}
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base max-lg:text-sm max-md:text-xs font-bold text-color-black-100 dark:text-color-white-90">
                       {detailRule.rule_name}
                     </h2>
@@ -1524,7 +1494,6 @@ const DataPermissionContent = () => {
                       {detailRule.description}
                     </p>
                   )}
-                </div>
               </div>
               <button
                 type="button"

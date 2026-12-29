@@ -11,6 +11,7 @@ const {
   HIGH_ADMIN_ROLES,
 } = require("../config/roles");
 const authController = require("../controllers/auth.controller");
+const dataPermissionController = require("../controllers/data-permission.controller");
 const backendService = require("../services/backend.service");
 const { loginRateLimit } = require("../middleware/rate-limit");
 
@@ -184,6 +185,54 @@ router.delete(
   authenticate,
   authorize(ADMIN_ROLES),
   authController.deleteManagedUserController,
+);
+
+// -------------------------------------------------------------
+// 5b. Phân quyền dữ liệu
+// - /my-rules: tất cả user đăng nhập lấy rule áp dụng cho bản thân
+// - CRUD còn lại: chỉ dành cho admin_ami và super_admin
+// -------------------------------------------------------------
+router.get(
+  "/data-permissions/my-rules",
+  authenticate,
+  authorize(ALL_ROLES),
+  dataPermissionController.getMyRulesController,
+);
+router.get(
+  "/data-permissions/metadata",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.getMetadataController,
+);
+router.get(
+  "/data-permissions",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.listRulesController,
+);
+router.post(
+  "/data-permissions",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.createRuleController,
+);
+router.put(
+  "/data-permissions/:id",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.updateRuleController,
+);
+router.patch(
+  "/data-permissions/:id/toggle",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.toggleRuleController,
+);
+router.delete(
+  "/data-permissions/:id",
+  authenticate,
+  authorize(HIGH_ADMIN_ROLES),
+  dataPermissionController.deleteRuleController,
 );
 
 // -------------------------------------------------------------

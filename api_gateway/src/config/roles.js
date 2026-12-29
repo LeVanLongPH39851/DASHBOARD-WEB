@@ -48,6 +48,7 @@ const ROLE_PERMISSIONS_MAP = Object.freeze({
     "member.delete",
     "member_dashboard.assign",
     "member_dashboard.revoke",
+    "data_permission.manage",
     "dashboard.view",
   ]),
   [ROLES.SUPER_ADMIN]: Object.freeze([
@@ -58,6 +59,7 @@ const ROLE_PERMISSIONS_MAP = Object.freeze({
     "group_admin.assign",
     "group_dashboard.assign",
     "member.view",
+    "data_permission.manage",
     "dashboard.view",
   ]),
   [ROLES.GROUP_ADMIN]: Object.freeze([

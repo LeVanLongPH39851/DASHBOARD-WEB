@@ -561,6 +561,7 @@ async function updateGroupDashboardsController(req, res) {
       "dashboard_access",
       "groups",
       "user_info",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);
@@ -617,6 +618,7 @@ async function deleteManagedGroupController(req, res) {
       "user_info",
       "assignable_users",
       "permissions",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);
@@ -698,6 +700,7 @@ async function assignGroupMemberController(req, res) {
       "user_info",
       "permissions",
       "assignable_users",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);
@@ -727,6 +730,7 @@ async function removeGroupMemberController(req, res) {
       "user_info",
       "permissions",
       "assignable_users",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);
@@ -917,7 +921,11 @@ async function createManagedUserController(req, res) {
       userId,
     });
 
-    await cacheService.invalidateActions(["manage_users", "assignable_users"]);
+    await cacheService.invalidateActions([
+      "manage_users",
+      "assignable_users",
+      "data_permission_metadata_v3",
+    ]);
 
     return res.status(201).json(result);
   } catch (error) {
@@ -947,6 +955,7 @@ async function updateManagedUserController(req, res) {
       "groups",
       "group_members",
       "assignable_users",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);
@@ -976,6 +985,7 @@ async function deleteManagedUserController(req, res) {
       "dashboard_access",
       "groups",
       "permissions",
+      "data_permission_metadata_v3",
     ]);
 
     return res.status(200).json(result);

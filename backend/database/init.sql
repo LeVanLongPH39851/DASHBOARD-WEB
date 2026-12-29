@@ -55,7 +55,9 @@ VALUES
     ('member_dashboard.assign', 'Gán Dashboard cho thành viên', 'Cấp Dashboard cho thành viên'),
     ('member_dashboard.revoke', 'Thu hồi Dashboard', 'Thu hồi Dashboard của thành viên'),
 
-    ('dashboard.view', 'Xem Dashboard', 'Xem Dashboard được cấp');
+    ('dashboard.view', 'Xem Dashboard', 'Xem Dashboard được cấp'),
+
+    ('data_permission.manage', 'Phân quyền dữ liệu', 'Quản lý quy tắc phân quyền dữ liệu xem theo cột');
 
 
 -- 3. ROLE PERMISSIONS
@@ -87,7 +89,8 @@ JOIN permissions p ON p.permission_code IN (
     'group_admin.assign',
     'group_dashboard.assign',
     'member.view',
-    'dashboard.view'
+    'dashboard.view',
+    'data_permission.manage'
 )
 WHERE r.role_code = 'super_admin';
 
@@ -264,7 +267,43 @@ CREATE TABLE audit_logs (
 );
 
 
--- 10. INDEXES
+-- 10. DATA PERMISSIONS (PHÂN QUYỀN DỮ LIỆU XEM)
+CREATE TABLE data_permissions (
+    id BIGSERIAL PRIMARY KEY,
+
+    rule_name VARCHAR(150) NOT NULL UNIQUE,
+
+    description TEXT,
+
+    column_name VARCHAR(100) NOT NULL,
+
+    operator VARCHAR(20) NOT NULL DEFAULT 'IN'
+        CHECK (operator IN ('IN', 'NOT IN')),
+
+    allowed_values JSONB NOT NULL DEFAULT '[]'::jsonb,
+
+    user_ids BIGINT[] NOT NULL DEFAULT '{}',
+
+    dashboard_ids BIGINT[] NOT NULL DEFAULT '{}',
+
+    apply_all_dashboards BOOLEAN NOT NULL DEFAULT FALSE,
+
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_by BIGINT NOT NULL,
+
+    updated_by BIGINT,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT chk_data_permissions_values_array
+        CHECK (jsonb_typeof(allowed_values) = 'array')
+);
+
+
+-- 11. INDEXES
 CREATE INDEX idx_user_global_roles_user
     ON user_global_roles(superset_user_id);
 
@@ -288,5 +327,14 @@ CREATE INDEX idx_audit_logs_user
 
 CREATE INDEX idx_audit_logs_created_at
     ON audit_logs(created_at DESC);
+
+CREATE INDEX idx_data_permissions_user_ids
+    ON data_permissions USING GIN (user_ids);
+
+CREATE INDEX idx_data_permissions_dashboard_ids
+    ON data_permissions USING GIN (dashboard_ids);
+
+CREATE INDEX idx_data_permissions_active
+    ON data_permissions (is_active);
 
 COMMIT;

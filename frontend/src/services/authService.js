@@ -193,4 +193,39 @@ export const deleteManagedUser = async (targetUserId) => {
   return response.data;
 };
 
+// -------------------------------------------------------------
+// Phân quyền dữ liệu (Chỉ admin_ami và super_admin)
+// -------------------------------------------------------------
+export const getDataPermissionMetadata = async () => {
+  const response = await api.get("/api/data-permissions/metadata");
+  return response.data;
+};
+
+export const getDataPermissions = async () => {
+  const response = await api.get("/api/data-permissions");
+  return response.data;
+};
+
+export const createDataPermission = async (payload) => {
+  const response = await api.post("/api/data-permissions", payload);
+  return response.data;
+};
+
+export const updateDataPermission = async (id, payload) => {
+  const response = await api.put(`/api/data-permissions/${id}`, payload);
+  return response.data;
+};
+
+export const toggleDataPermission = async (id, isActive) => {
+  const response = await api.patch(`/api/data-permissions/${id}/toggle`, {
+    is_active: isActive,
+  });
+  return response.data;
+};
+
+export const deleteDataPermission = async (id) => {
+  const response = await api.delete(`/api/data-permissions/${id}`);
+  return response.data;
+};
+
 export default api;

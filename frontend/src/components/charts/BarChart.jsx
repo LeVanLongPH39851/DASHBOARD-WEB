@@ -724,7 +724,7 @@ const BarChart = ({
           axisLabel: {
             formatter: (v) =>
               (showPercent || isPercent
-                ? `${v}%`
+                ? `${Number(v).toFixed(0)}%`
                 : !screenMd
                   ? v.toLocaleString(undefined, { maximumFractionDigits: 0 })
                   : formatKMB(v)) +
@@ -821,7 +821,7 @@ const BarChart = ({
           axisLabel: {
             formatter: (v) =>
               (showPercent || isPercent
-                ? `${v}%`
+                ? `${Number(v).toFixed(0)}%`
                 : !screenMd
                   ? v.toLocaleString(undefined, { maximumFractionDigits: 0 })
                   : formatKMB(v)) +

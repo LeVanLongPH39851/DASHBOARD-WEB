@@ -146,6 +146,13 @@ function requestRoleApi(config) {
   });
 }
 
+function requestDataPermissionApi(config) {
+  return requestBackend({
+    ...config,
+    path: `/internal/auth/data-permissions${config.path}`,
+  });
+}
+
 function requestOtpApi(config) {
   return requestBackend({
     ...config,
@@ -361,6 +368,69 @@ async function deleteManagedUser(payload) {
 }
 
 // -------------------------------------------------------------
+// 5b. Phân quyền dữ liệu (Row-Level Data Permissions)
+// -------------------------------------------------------------
+async function getMyDataPermissions(userId, dashboardId = null) {
+  const params = { userId };
+  if (dashboardId) {
+    params.dashboardId = dashboardId;
+  }
+  return requestDataPermissionApi({
+    method: "GET",
+    path: "/my-rules",
+    params,
+  });
+}
+
+async function getDataPermissionMetadata(actorUserId) {
+  return requestDataPermissionApi({
+    method: "GET",
+    path: "/metadata",
+    params: { actorUserId },
+  });
+}
+
+async function listDataPermissions(actorUserId) {
+  return requestDataPermissionApi({
+    method: "GET",
+    path: "/",
+    params: { actorUserId },
+  });
+}
+
+async function createDataPermission(payload) {
+  return requestDataPermissionApi({
+    method: "POST",
+    path: "/",
+    data: payload,
+  });
+}
+
+async function updateDataPermission(id, payload) {
+  return requestDataPermissionApi({
+    method: "PUT",
+    path: `/${encodeURIComponent(id)}`,
+    data: payload,
+  });
+}
+
+async function toggleDataPermission(id, payload) {
+  return requestDataPermissionApi({
+    method: "PATCH",
+    path: `/${encodeURIComponent(id)}/toggle`,
+    data: payload,
+  });
+}
+
+async function deleteDataPermission(id, actorUserId) {
+  return requestDataPermissionApi({
+    method: "DELETE",
+    path: `/${encodeURIComponent(id)}`,
+    data: { actorUserId },
+  });
+}
+
+// -------------------------------------------------------------
 // 6. Ghi Audit Logs (Không làm gián đoạn luồng chính nếu lỗi)
 // -------------------------------------------------------------
 async function createAuditLog(payload) {
@@ -458,5 +528,12 @@ module.exports = {
   createManagedUser,
   updateManagedUser,
   deleteManagedUser,
+  getDataPermissionMetadata,
+  getMyDataPermissions,
+  listDataPermissions,
+  createDataPermission,
+  updateDataPermission,
+  toggleDataPermission,
+  deleteDataPermission,
   createAuditLog,
 };

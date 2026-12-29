@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import DashboardList from "./pages/DashboardList";
 import RolePermission from "./pages/RolePermission";
 import Users from "./pages/Users";
+import DataPermission from "./pages/DataPermission";
 import UserInfo from "./pages/UserInfo";
 import DashboardSpot from "./pages/DashboardSpot";
 import DashboardBrand from "./pages/DashboardBrand";
@@ -37,6 +38,7 @@ const DASHBOARD_COMPONENT_BY_SLUG = {
 };
 
 const GLOBAL_ADMIN_ROLES = ["admin_ami", "super_admin", "group_admin"];
+const HIGH_ADMIN_ROLES = ["admin_ami", "super_admin"];
 
 const ProtectedRoute = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
@@ -119,6 +121,63 @@ const ProtectedAdminRoute = ({ children }) => {
   }
 
   if (!authState.isGlobalAdmin) {
+    return <Navigate to="/dashboards" replace />;
+  }
+
+  return children;
+};
+
+// Chỉ admin_ami và super_admin mới được vào /data-permissions
+const ProtectedHighAdminRoute = ({ children }) => {
+  const [authState, setAuthState] = useState({
+    loading: true,
+    isAuthenticated: false,
+    isHighAdmin: false,
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getMe()
+      .then((res) => {
+        if (!isMounted) return;
+        const isAuth = Boolean(res?.status === "success" && res?.user);
+        const globalRoles = Array.isArray(res?.user?.global_roles)
+          ? res.user.global_roles
+          : [];
+        const isHighAdmin = globalRoles.some((r) =>
+          HIGH_ADMIN_ROLES.includes(String(r).toLowerCase()),
+        );
+        setAuthState({
+          loading: false,
+          isAuthenticated: isAuth,
+          isHighAdmin: isAuth && isHighAdmin,
+        });
+      })
+      .catch(() => {
+        if (isMounted) {
+          setAuthState({
+            loading: false,
+            isAuthenticated: false,
+            isHighAdmin: false,
+          });
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (authState.loading) {
+    return null;
+  }
+
+  if (!authState.isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (!authState.isHighAdmin) {
     return <Navigate to="/dashboards" replace />;
   }
 
@@ -323,6 +382,14 @@ function App() {
             <ProtectedAdminRoute>
               <Users />
             </ProtectedAdminRoute>
+          }
+        />
+        <Route
+          path="/data-permissions"
+          element={
+            <ProtectedHighAdminRoute>
+              <DataPermission />
+            </ProtectedHighAdminRoute>
           }
         />
         <Route

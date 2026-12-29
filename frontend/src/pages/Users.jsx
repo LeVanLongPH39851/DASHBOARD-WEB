@@ -9,6 +9,7 @@ import Header from "../components/layouts/headers/Header";
 import Footer from "../components/layouts/footers/Footer";
 import Loading from "../components/commons/Loading";
 import { DashboardFilterProvider } from "../context/DashboardFilterContext";
+import useCurrentUser from "../hooks/useCurrentUser";
 import {
   createManagedUser,
   deleteManagedUser,
@@ -1815,31 +1816,31 @@ const UsersManagementContent = () => {
       {/* MODAL 4: XÁC NHẬN XÓA TÀI KHOẢN                              */}
       {/* ============================================================ */}
       {showDeleteModal && targetUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="animate-scale-in relative overflow-hidden w-full max-w-md rounded-2xl bg-background-light dark:bg-background-dark border border-border-black-10 dark:border-background-white-15 p-6 shadow-2xl text-center">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 max-lg:p-3 max-md:p-2">
+          <div className="animate-scale-in relative overflow-hidden w-full max-w-md rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-background-light dark:bg-background-dark border border-border-black-10 dark:border-background-white-15 p-6 max-lg:p-4 max-md:p-3 shadow-2xl text-center">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#eb5757] to-[#f87171]" />
 
-            <div className="relative w-11 h-11 rounded-2xl bg-background-rating dark:bg-[#eb5757]/20 text-color-rating dark:text-[#f87171] flex items-center justify-center mx-auto mb-3">
-              <span className="animate-ping absolute inline-flex h-8 w-8 rounded-2xl bg-color-error/25" />
+            <div className="relative w-11 h-11 max-lg:w-9 max-lg:h-9 max-md:w-8 max-md:h-8 rounded-2xl max-lg:rounded-xl max-md:rounded-lg bg-color-error/15 text-color-error flex items-center justify-center mx-auto mb-3 max-lg:mb-2 border border-color-error/30">
+              <span className="animate-ping absolute inline-flex h-8 w-8 max-lg:h-6 max-lg:w-6 rounded-2xl bg-color-error/25" />
               <svg
-                className="relative w-5 h-5"
+                className="relative w-5 h-5 max-lg:w-4 max-lg:h-4"
                 fill="none"
                 stroke="currentColor"
+                strokeWidth="2.2"
                 viewBox="0 0 24 24"
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                  d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
                 />
               </svg>
             </div>
 
-            <h3 className="text-base font-bold text-color-black-100 dark:text-color-white-90">
+            <h3 className="text-base max-lg:text-sm max-md:text-xs font-bold text-color-black-100 dark:text-color-white-90">
               Xóa tài khoản @{targetUser.username}?
             </h3>
-            <p className="text-xs text-color-black-50 dark:text-color-white-50 mt-1.5 leading-relaxed">
+            <p className="text-xs max-lg:text-[11px] max-md:text-[10px] leading-relaxed text-color-black-50 dark:text-color-white-50 mt-1.5 mb-4 max-lg:mb-3 max-md:mb-2">
               Tài khoản{" "}
               <strong className="text-color-black-100 dark:text-color-white-90">
                 {targetUser.email}
@@ -1848,7 +1849,7 @@ const UsersManagementContent = () => {
               vĩnh viễn.
             </p>
 
-            <div className="flex items-center justify-center gap-2.5 mt-5">
+            <div className="flex items-center justify-center gap-2.5 max-lg:gap-2 max-md:gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1856,7 +1857,7 @@ const UsersManagementContent = () => {
                   setTargetUser(null);
                 }}
                 disabled={formSubmitting}
-                className="px-4 py-2 rounded-xl border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 hover:bg-background-black-4 dark:hover:bg-background-white-8 text-xs font-semibold transition cursor-pointer"
+                className="px-4 max-lg:px-3 max-md:px-2.5 py-2 max-lg:py-1.5 max-md:py-1 rounded-xl max-lg:rounded-lg text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold border border-border-black-10 dark:border-background-white-15 text-color-black-70 dark:text-color-white-80 hover:bg-background-black-4 dark:hover:bg-background-white-8 transition cursor-pointer disabled:opacity-60"
               >
                 Hủy
               </button>
@@ -1864,7 +1865,7 @@ const UsersManagementContent = () => {
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={formSubmitting}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#eb5757] to-[#f87171] text-white text-xs font-bold shadow-xs hover:opacity-95 disabled:opacity-50 transition cursor-pointer"
+                className="px-5 max-lg:px-4 max-md:px-3 py-2 max-lg:py-1.5 max-md:py-1 rounded-xl max-lg:rounded-lg text-xs max-lg:text-[11px] max-md:text-[10px] font-semibold bg-color-error text-white hover:opacity-95 transition cursor-pointer disabled:opacity-60"
               >
                 {formSubmitting ? "Đang xóa..." : "Xác nhận xóa"}
               </button>
@@ -1877,10 +1878,12 @@ const UsersManagementContent = () => {
 };
 
 const Users = () => {
+  const { user } = useCurrentUser();
+
   return (
     <DashboardFilterProvider>
       <div className="min-h-screen flex flex-col font-family-be-vietnam-pro bg-background-dashboard dark:bg-background-dashboard-dark transition-all duration-300">
-        <Header />
+        <Header username={user?.username} />
         <main className="flex-1 w-full max-w-[1600px] mx-auto px-8 max-lg:px-6 max-md:px-4 py-6 max-lg:py-4.5 max-md:py-3">
           <UsersManagementContent />
         </main>

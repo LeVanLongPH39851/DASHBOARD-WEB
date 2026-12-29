@@ -20,14 +20,17 @@ import iconUserInforDark from "../../../assets/icon_user_infor_dark.png";
 import iconLogout from "../../../assets/icon_logout.png";
 import useGlobalEffects from "../../../hooks/useGlobalEffects";
 import { clearCurrentUserCache } from "../../../hooks/useCurrentUser";
+import { clearMyDataPermissionsCache } from "../../../api/postChartWithPermissions";
 import { getMe, logout } from "../../../services/authService";
 
 const GLOBAL_ADMIN_ROLES = ["admin_ami", "super_admin", "group_admin"];
+const HIGH_ADMIN_ROLES = ["admin_ami", "super_admin"];
 
 // Mỗi trang tự render Header riêng nên lưu tạm trạng thái giữa các lần mount:
-// - Quyền truy cập Role & Permission: tránh nút bị nhảy vị trí khi chuyển trang
+// - Quyền truy cập Role & Permission / Phân quyền dữ liệu: tránh nút bị nhảy vị trí khi chuyển trang
 // - Vị trí pill active trước đó: để pill trượt từ nút cũ sang nút mới khi chuyển trang
 let cachedCanAccessRolePermission = false;
+let cachedCanAccessDataPermission = false;
 let lastIndicatorPos = null;
 
 const Header = ({ username, isEnglish = false }) => {
@@ -38,6 +41,9 @@ const Header = ({ username, isEnglish = false }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [canAccessRolePermission, setCanAccessRolePermission] = useState(
     cachedCanAccessRolePermission,
+  );
+  const [canAccessDataPermission, setCanAccessDataPermission] = useState(
+    cachedCanAccessDataPermission,
   );
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
@@ -50,16 +56,24 @@ const Header = ({ username, isEnglish = false }) => {
         const globalRoles = Array.isArray(res?.user?.global_roles)
           ? res.user.global_roles
           : [];
-        const isAdmin = globalRoles.some((r) =>
-          GLOBAL_ADMIN_ROLES.includes(String(r).toLowerCase()),
+        const normalizedRoles = globalRoles.map((r) => String(r).toLowerCase());
+        const isAdmin = normalizedRoles.some((r) =>
+          GLOBAL_ADMIN_ROLES.includes(r),
+        );
+        const isHighAdmin = normalizedRoles.some((r) =>
+          HIGH_ADMIN_ROLES.includes(r),
         );
         cachedCanAccessRolePermission = isAdmin;
+        cachedCanAccessDataPermission = isHighAdmin;
         setCanAccessRolePermission(isAdmin);
+        setCanAccessDataPermission(isHighAdmin);
       })
       .catch(() => {
         if (isMounted) {
           cachedCanAccessRolePermission = false;
+          cachedCanAccessDataPermission = false;
           setCanAccessRolePermission(false);
+          setCanAccessDataPermission(false);
         }
       });
     return () => {
@@ -74,11 +88,17 @@ const Header = ({ username, isEnglish = false }) => {
     location.search.includes("tab=role-permission");
   const isUsersActive =
     location.pathname === "/users" || location.search.includes("tab=users");
+  const isDataPermissionActive =
+    location.pathname === "/data-permissions" ||
+    location.search.includes("tab=data-permissions");
   const isUserInfoActive =
     location.pathname === "/user-info" ||
     location.search.includes("tab=user-info");
   const isDashboardActive =
-    !isGroupsActive && !isUsersActive && !isUserInfoActive;
+    !isGroupsActive &&
+    !isUsersActive &&
+    !isDataPermissionActive &&
+    !isUserInfoActive;
 
   // Cấu hình các nút điều hướng trên Header (màu theo bảng màu theme VTV Ratings)
   const navItems = useMemo(
@@ -167,6 +187,39 @@ const Header = ({ username, isEnglish = false }) => {
         ),
       },
       {
+        key: "data-permissions",
+        to: "/data-permissions",
+        label: "Phân quyền dữ liệu",
+        visible: canAccessDataPermission,
+        gradient: "from-[#0284c7] via-[#06b6d4] to-[#14b8a6]",
+        glow: "shadow-[0_6px_18px_-4px_rgba(6,182,212,0.55)]",
+        hoverText: "hover:text-[#0891b2] dark:hover:text-[#22d3ee]",
+        hoverRotate: "group-hover:-rotate-6",
+        iconIdle:
+          "bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400",
+        icon: (
+          <svg
+            className="w-3.5 h-3.5 max-md:w-3 max-md:h-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            viewBox="0 0 24 24"
+          >
+            <ellipse cx="12" cy="5" rx="8" ry="3" />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 11v6c0 1.66 3.58 3 8 3 .73 0 1.44-.04 2.11-.11M18 15l2 2 4-4"
+            />
+          </svg>
+        ),
+      },
+      {
         key: "user-info",
         to: "/user-info",
         label: "Thông tin tài khoản",
@@ -195,7 +248,7 @@ const Header = ({ username, isEnglish = false }) => {
         ),
       },
     ],
-    [canAccessRolePermission],
+    [canAccessRolePermission, canAccessDataPermission],
   );
 
   const visibleNavItems = navItems.filter((item) => item.visible);
@@ -203,11 +256,13 @@ const Header = ({ username, isEnglish = false }) => {
     ? "groups"
     : isUsersActive
       ? "users"
-      : isUserInfoActive
-        ? "user-info"
-        : isDashboardActive
-          ? "dashboards"
-          : "";
+      : isDataPermissionActive
+        ? "data-permissions"
+        : isUserInfoActive
+          ? "user-info"
+          : isDashboardActive
+            ? "dashboards"
+            : "";
   const activeNav = visibleNavItems.find((item) => item.key === activeKey);
 
   // Đo vị trí nút đang active để pill nền trượt mượt giữa các nút
@@ -246,7 +301,7 @@ const Header = ({ username, isEnglish = false }) => {
     }
     isFirstMeasureRef.current = false;
     updateIndicator();
-  }, [updateIndicator, canAccessRolePermission]);
+  }, [updateIndicator, canAccessRolePermission, canAccessDataPermission]);
 
   useEffect(() => {
     if (!navRef.current || typeof ResizeObserver === "undefined") return;
@@ -299,6 +354,7 @@ const Header = ({ username, isEnglish = false }) => {
 
   const handleLogout = useCallback(async () => {
     cachedCanAccessRolePermission = false;
+    cachedCanAccessDataPermission = false;
     lastIndicatorPos = null;
     sessionStorage.removeItem("user_id");
     sessionStorage.removeItem("dashboard_filters");
@@ -309,6 +365,7 @@ const Header = ({ username, isEnglish = false }) => {
     sessionStorage.removeItem("filter_sessions_ratings");
     try {
       clearCurrentUserCache();
+      clearMyDataPermissionsCache();
       await logout();
     } catch {
       // ignore logout error
@@ -319,8 +376,8 @@ const Header = ({ username, isEnglish = false }) => {
   useGlobalEffects();
 
   return (
-    <header className="h-15 max-lg:h-13 max-md:h-10 bg-background-light dark:bg-background-dark transition-all duration-300 px-6 max-lg:px-5 max-md:px-4 py-px flex justify-between items-center border-b border-border-black-10 dark:border-background-white-15">
-      <div className="flex items-center gap-6 max-md:gap-3">
+    <header className="h-15 max-lg:h-13 max-md:h-10 bg-background-light dark:bg-background-dark transition-all duration-300 px-6 max-lg:px-3.5 max-md:px-3 py-px flex justify-between items-center border-b border-border-black-10 dark:border-background-white-15">
+      <div className="flex items-center gap-6 max-xl:gap-4 max-lg:gap-2.5 max-md:gap-2">
         <Link
           to="/dashboards"
           className="group flex items-center transition-transform duration-300 hover:scale-[1.02]"
@@ -328,14 +385,14 @@ const Header = ({ username, isEnglish = false }) => {
           <figure>
             <img
               src={!darkMode ? logoVTVRatings : logoVTVRatingsDark}
-              className="h-14.5 max-lg:h-12.5 max-md:h-9.5"
+              className="h-14.5 max-lg:h-11.5 max-md:h-9.5"
               alt="Logo VTVRatings"
             />
           </figure>
         </Link>
         <nav
           ref={navRef}
-          className="relative flex items-center gap-1 max-md:gap-3 p-1 rounded-2xl bg-background-dashboard/80 dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 shadow-inner"
+          className="relative flex items-center gap-1 max-lg:gap-0.5 max-md:gap-2 p-1 rounded-2xl bg-background-dashboard/80 dark:bg-background-white-8 border border-border-black-10 dark:border-background-white-15 shadow-inner"
         >
           {/* Pill nền trượt theo nút đang active */}
           <span
@@ -359,14 +416,14 @@ const Header = ({ username, isEnglish = false }) => {
                   navItemRefs.current[item.key] = el;
                 }}
                 title={item.label}
-                className={`shine group relative z-10 overflow-hidden px-4 max-lg:px-3 max-md:px-0.5 py-1.75 max-lg:py-1 max-md:py-0.5 rounded-xl text-sm max-lg:text-xs font-semibold transition-colors duration-300 flex items-center gap-2 active:scale-95 ${
+                className={`shine group relative z-10 overflow-hidden px-4 max-xl:px-3 max-lg:px-2 max-md:px-0.5 py-1.75 max-lg:py-1 max-md:py-0.5 rounded-xl text-sm max-lg:text-xs font-semibold transition-colors duration-300 flex items-center gap-2 max-lg:gap-1.5 active:scale-95 ${
                   isActive
                     ? "text-white"
                     : `text-color-black-70 dark:text-color-white-80 ${item.hoverText} hover:bg-background-light dark:hover:bg-background-white-8`
                 }`}
               >
                 <span
-                  className={`flex items-center justify-center w-6 h-6 max-md:w-5 max-md:h-5 rounded-lg transition-all duration-300 group-hover:scale-110 ${item.hoverRotate} ${
+                  className={`flex items-center justify-center w-6 h-6 max-lg:w-5 max-lg:h-5 max-md:w-5 max-md:h-5 rounded-lg transition-all duration-300 group-hover:scale-110 ${item.hoverRotate} ${
                     isActive ? "bg-white/20 text-white" : item.iconIdle
                   }`}
                 >

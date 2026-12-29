@@ -1,38 +1,10 @@
 import axiosClient from "./axiosClient";
 import * as payloads from "./payload_worldcups";
 import { buildPayloadWithFilters } from "./payload_worldcups/buildPayloadWithFilters";
+import { createPostChart } from "./postChartWithPermissions";
 
 const apiRoute = import.meta.env.VITE_API_ROUTE;
-
-const postChart = async (
-  basePayload,
-  appliedFilters,
-  disibledFilters = [],
-  force = false,
-) => {
-  const finalPayload = appliedFilters
-    ? buildPayloadWithFilters(basePayload, appliedFilters, disibledFilters)
-    : basePayload;
-
-  // Set force parameter if it's a manual refetch
-  if (force) {
-    finalPayload.payload.force = true;
-    if (finalPayload.payload.form_data) {
-      finalPayload.payload.form_data.force = true;
-    }
-  }
-
-  try {
-    const userId = sessionStorage.getItem("user_id");
-    const requestBody = {
-      ...finalPayload,
-      user_id: userId,
-    };
-    return await axiosClient.post(apiRoute, requestBody);
-  } catch (error) {
-    return { data: {} };
-  }
-};
+const postChart = createPostChart(buildPayloadWithFilters, 67);
 
 // ===== ALL TABLE =====
 export const getAllTableChartDetail = (appliedFilters, force = false) =>

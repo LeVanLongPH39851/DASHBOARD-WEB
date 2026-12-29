@@ -19,7 +19,7 @@ function notifyListeners() {
  * Dù nhiều component gọi cùng một lúc hoặc rerender liên tục,
  * chỉ có duy nhất 1 request HTTP được gửi đi.
  */
-function fetchCurrentUser(force = false) {
+export function fetchCurrentUser(force = false) {
   if (isFetched && !force) {
     return Promise.resolve(cachedUser);
   }

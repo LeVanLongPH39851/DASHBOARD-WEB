@@ -150,6 +150,7 @@ function startWorker() {
   const { buildCacheKey, getCache, setCache } = require("./redis");
   const otpRoutes = require("./otp_email_and_role/routes/otp.routes");
   const roleRoutes = require("./otp_email_and_role/routes/role.routes");
+  const dataPermissionRoutes = require("./otp_email_and_role/routes/data-permission.routes");
   const internalAuth = require("./otp_email_and_role/middlewares/internal-auth");
 
   const pool = mysql.createPool({
@@ -500,6 +501,7 @@ function startWorker() {
 
   app.use("/internal/auth/otp", internalAuth, otpRoutes);
   app.use("/internal/auth/role", internalAuth, roleRoutes);
+  app.use("/internal/auth/data-permissions", internalAuth, dataPermissionRoutes);
 
   // Health check
   app.get(["/health", "/api/health"], (req, res) => {

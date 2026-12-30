@@ -249,10 +249,8 @@ pipeline {
 
                                 # Cập nhật tag image của 3 service trong các file YAML thuộc envs/staging/web/
                                 for svc in $SERVICES; do
-                                    find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec \
-                                        sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^\"'[:space:]]+#\\1${TAG_NAME}#g" {} +
-                                    find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec \
-                                        sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^\"'[:space:]]+#\\1\"${TAG_NAME}\"#" {} +
+                                    find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^[:space:]'\\\"]+#\\1${TAG_NAME}#g" {} +
+                                    find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^[:space:]'\\\"]+#\\1\\\"${TAG_NAME}\\\"#" {} +
                                 done
 
                                 git config user.name "Jenkins CI/CD Bot"
@@ -316,11 +314,8 @@ pipeline {
                                 echo "[BƯỚC 6] KHÔNG build lại image — Gắn nhãn ${TAG_NAME} cho image ${SOURCE_RC_TAG} trên Harbor..."
                                 for svc in $SERVICES; do
                                     API_URL="${HARBOR_SCHEME}://${HARBOR_REGISTRY}/api/v2.0/projects/${HARBOR_PROJECT}/repositories/${svc}/artifacts/${SOURCE_RC_TAG}/tags"
-                                    HTTP_CODE=$(curl -sS -o /tmp/harbor_retag_${svc}.json -w "%{http_code}" \
-                                        -u "${HARBOR_USER}:${HARBOR_PASS}" \
-                                        -X POST "${API_URL}" \
-                                        -H "Content-Type: application/json" \
-                                        -d "{\\"name\\": \\"${TAG_NAME}\\"}")
+                                    TAG_BODY=$(node -e 'process.stdout.write(JSON.stringify({ name: process.env.TAG_NAME }))')
+                                    HTTP_CODE=$(curl -sS -o "/tmp/harbor_retag_${svc}.json" -w "%{http_code}" -u "${HARBOR_USER}:${HARBOR_PASS}" -X POST "${API_URL}" -H "Content-Type: application/json" -d "${TAG_BODY}")
 
                                     if [ "$HTTP_CODE" = "201" ] || [ "$HTTP_CODE" = "409" ]; then
                                         echo "---> [${svc}] Đã gắn nhãn ${SOURCE_RC_TAG} -> ${TAG_NAME} trên Harbor (HTTP ${HTTP_CODE})."
@@ -366,10 +361,8 @@ pipeline {
                                 git checkout -B "$PR_BRANCH"
 
                                 for svc in $SERVICES; do
-                                    find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec \
-                                        sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^\"'[:space:]]+#\\1${TAG_NAME}#g" {} +
-                                    find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec \
-                                        sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^\"'[:space:]]+#\\1\"${TAG_NAME}\"#" {} +
+                                    find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^[:space:]'\\\"]+#\\1${TAG_NAME}#g" {} +
+                                    find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^[:space:]'\\\"]+#\\1\\\"${TAG_NAME}\\\"#" {} +
                                 done
 
                                 if git diff --quiet; then
@@ -385,15 +378,18 @@ pipeline {
 
                                 # Gọi Gitea REST API để CHỈ MỞ PULL REQUEST cho DE Leader duyệt & merge
                                 PR_PAYLOAD=$(node -e '
+                                    const customer = process.env.CUSTOMER_CODE;
+                                    const tag = process.env.TAG_NAME;
+                                    const rcTag = process.env.SOURCE_RC_TAG;
                                     console.log(JSON.stringify({
-                                        title: `[Gate 4][Prod][${process.env.CUSTOMER_CODE}] Release DASHBOARD-WEB ${process.env.TAG_NAME}`,
-                                        head: `release/${process.env.CUSTOMER_CODE}-prod-${process.env.TAG_NAME}`,
+                                        title: "[Gate 4][Prod][" + customer + "] Release DASHBOARD-WEB " + tag,
+                                        head: "release/" + customer + "-prod-" + tag,
                                         base: process.env.GITOPS_BASE_BRANCH,
                                         body: [
                                             "## Yêu cầu phát hành Production (Gate 4)",
-                                            `- **Phiên bản Production:** \`${process.env.TAG_NAME}\``,
-                                            `- **Promote từ bản RC đã UAT:** \`${process.env.SOURCE_RC_TAG}\` *(Không build lại image)*`,
-                                            `- **Môi trường đích:** \`envs/${process.env.CUSTOMER_CODE}/prod/\``,
+                                            "- **Phiên bản Production:** `" + tag + "`",
+                                            "- **Promote từ bản RC đã UAT:** `" + rcTag + "` *(Không build lại image)*",
+                                            "- **Môi trường đích:** `envs/" + customer + "/prod/`",
                                             "",
                                             "### Checklist dành cho DE Leader trước khi Merge:",
                                             "- [ ] Nếu release phụ thuộc bảng/cột mới của DE: xác nhận DE đã lên Prod xong trước.",
@@ -403,11 +399,7 @@ pipeline {
                                     }));
                                 ')
 
-                                HTTP_CODE=$(curl -sS -o /tmp/gitea_gitops_pr.json -w "%{http_code}" \
-                                    -X POST "${GITEA_BASE_URL}/api/v1/repos/${GITOPS_OWNER}/${GITOPS_REPO}/pulls" \
-                                    -H "Authorization: token ${GITEA_TOKEN}" \
-                                    -H "Content-Type: application/json" \
-                                    -d "$PR_PAYLOAD")
+                                HTTP_CODE=$(curl -sS -o /tmp/gitea_gitops_pr.json -w "%{http_code}" -X POST "${GITEA_BASE_URL}/api/v1/repos/${GITOPS_OWNER}/${GITOPS_REPO}/pulls" -H "Authorization: token ${GITEA_TOKEN}" -H "Content-Type: application/json" -d "$PR_PAYLOAD")
 
                                 if [ "$HTTP_CODE" = "201" ] || [ "$HTTP_CODE" = "409" ]; then
                                     echo "[BƯỚC 6 HOÀN TẤT] Đã mở PR GitOps cho ${TARGET_DIR} (HTTP ${HTTP_CODE}). Chờ DE Leader duyệt & merge."

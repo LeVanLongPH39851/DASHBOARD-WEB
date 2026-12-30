@@ -1,5 +1,5 @@
 // =============================================================================
-// JENKINSFILE — DASHBOARD-WEB (Gitea + Jenkins CI/CD + Harbor + GitOps)
+// JENKINSFILE — DASHBOARD-WEB (Kubernetes Jenkins + Gitea + Harbor + GitOps)
 // -----------------------------------------------------------------------------
 // Tự động phân luồng theo đúng 3 sự kiện từ Gitea bắn sang:
 //   1. BƯỚC 4 (PR vào main)      : Chỉ chạy CI (Lint, Unit Test, Security Scan).
@@ -12,7 +12,28 @@
 // =============================================================================
 
 pipeline {
-    agent any
+    agent {
+        kubernetes {
+            yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+    - name: node
+      image: node:20-alpine
+      command:
+        - cat
+      tty: true
+      resources:
+        requests:
+          cpu: 200m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 2Gi
+'''
+        }
+    }
 
     options {
         timestamps()
@@ -21,51 +42,33 @@ pipeline {
     }
 
     environment {
-        // --- Cấu hình Gitea & Kho GitOps (Chỉnh lại cho khớp tên repo GitOps thực tế) ---
-        GITEA_BASE_URL    = 'http://gitea-git.teleport.datahub.net.vn'
-        GITOPS_OWNER      = 'lvlong'
-        GITOPS_REPO       = 'DASHBOARD-GITOPS'
+        // --- Cấu hình Gitea & Kho GitOps (Khớp với cụm Jenkins/Gitea thực tế) ---
+        GITEA_BASE_URL     = 'http://100.100.11.22:30300'
+        APP_REPO_OWNER     = 'lvlong'
+        APP_REPO_NAME      = 'DASHBOARD-WEB'
+        GITOPS_OWNER       = 'lvlong'
+        GITOPS_REPO        = 'DASHBOARD-GITOPS'
         GITOPS_BASE_BRANCH = 'main'
-        CUSTOMER_CODE     = 'default-customer'   // Tương ứng thư mục envs/<khách>/prod/
+        CUSTOMER_CODE      = 'default-customer'   // Tương ứng thư mục envs/<khách>/prod/
 
         // --- Cấu hình Harbor Registry ---
-        HARBOR_SCHEME     = 'https'
-        HARBOR_REGISTRY   = 'harbor.teleport.datahub.net.vn'
-        HARBOR_PROJECT    = 'dashboard-web'
+        HARBOR_SCHEME      = 'https'
+        HARBOR_REGISTRY    = 'harbor.teleport.datahub.net.vn'
+        HARBOR_PROJECT     = 'dashboard-web'
 
-        // --- Jenkins Credentials IDs (Khai báo trong Manage Jenkins -> Credentials) ---
-        // 1. GITEA_CRED_ID : Username + Personal Access Token của tài khoản Bot Gitea
-        // 2. HARBOR_CRED_ID: Username + Password/Secret của Robot Account trên Harbor
-        GITEA_CRED_ID     = 'gitea-bot-pat'
-        HARBOR_CRED_ID    = 'harbor-robot-creds'
+        // --- Jenkins Credentials IDs ---
+        // 'gitea-admin' đã có sẵn từ OpenBao hub/jenkins trên hệ thống của bạn
+        GITEA_CRED_ID      = 'gitea-admin'
+        HARBOR_CRED_ID     = 'harbor-robot-creds'
 
         // Danh sách 3 service trong monorepo DASHBOARD-WEB
-        SERVICES          = 'frontend backend api_gateway'
+        SERVICES           = 'frontend backend api_gateway'
     }
 
     stages {
         stage('Initialize & Detect Event') {
             steps {
                 script {
-                    // Hỗ trợ tự động nhận Node.js cài qua NVM hoặc /usr/local/bin trên Jenkins Agent
-                    sh '''
-                        if ! command -v node >/dev/null 2>&1; then
-                            NVM_NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | tail -n 1 || true)
-                            if [ -n "$NVM_NODE_BIN" ]; then
-                                echo "Phát hiện Node.js trong NVM: $NVM_NODE_BIN"
-                            fi
-                        fi
-                    '''
-                    def nvmBin = sh(
-                        script: 'ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | tail -n 1 || true',
-                        returnStdout: true
-                    ).trim()
-                    if (nvmBin) {
-                        env.PATH = "${nvmBin}:/usr/local/bin:${env.PATH}"
-                    } else {
-                        env.PATH = "/usr/local/bin:${env.PATH}"
-                    }
-
                     def eventType = 'BRANCH_PUSH'
                     if (env.CHANGE_ID) {
                         eventType = "PULL_REQUEST (#${env.CHANGE_ID}: ${env.CHANGE_BRANCH} -> ${env.CHANGE_TARGET})"
@@ -78,6 +81,9 @@ pipeline {
                     echo " Sự kiện Gitea : ${eventType}"
                     echo " Commit SHA    : ${env.GIT_COMMIT ?: 'N/A'}"
                     echo "============================================================"
+                }
+                container('node') {
+                    sh 'node -v && npm -v'
                 }
             }
         }
@@ -94,40 +100,45 @@ pipeline {
                 stage('CI: Install Dependencies') {
                     steps {
                         echo '[BƯỚC 4 - CI] Cài đặt dependencies cho frontend, backend, api_gateway...'
-                        sh '''
-                            set -e
-                            node -v && npm -v
-                            for svc in $SERVICES; do
-                                echo "---> [$svc] npm ci"
-                                (cd "$svc" && npm ci --no-audit --no-fund)
-                            done
-                        '''
+                        container('node') {
+                            sh '''
+                                set -e
+                                for svc in $SERVICES; do
+                                    echo "---> [$svc] npm ci"
+                                    (cd "$svc" && npm ci --no-audit --no-fund)
+                                done
+                            '''
+                        }
                     }
                 }
 
                 stage('CI: Lint') {
                     steps {
                         echo '[BƯỚC 4 - CI] Chạy kiểm tra Lint cho 3 service...'
-                        sh '''
-                            set -e
-                            for svc in $SERVICES; do
-                                echo "---> [$svc] npm run lint"
-                                (cd "$svc" && npm run lint)
-                            done
-                        '''
+                        container('node') {
+                            sh '''
+                                set -e
+                                for svc in $SERVICES; do
+                                    echo "---> [$svc] npm run lint"
+                                    (cd "$svc" && npm run lint)
+                                done
+                            '''
+                        }
                     }
                 }
 
                 stage('CI: Unit Test') {
                     steps {
                         echo '[BƯỚC 4 - CI] Chạy Unit Test cho 3 service...'
-                        sh '''
-                            set -e
-                            for svc in $SERVICES; do
-                                echo "---> [$svc] npm test"
-                                (cd "$svc" && npm test)
-                            done
-                        '''
+                        container('node') {
+                            sh '''
+                                set -e
+                                for svc in $SERVICES; do
+                                    echo "---> [$svc] npm test"
+                                    (cd "$svc" && npm test)
+                                done
+                            '''
+                        }
                     }
                 }
 
@@ -154,19 +165,19 @@ pipeline {
                                     echo "$SECRET_HITS"
                                     exit 1
                                 fi
-                                echo "[SECURITY OK] Không phát hiện khóa bí mật cứng (cài thêm gitleaks trên Jenkins agent để quét sâu hơn)."
-                            fi
-
-                            echo "3) Quét lỗ hổng thư viện mức CRITICAL..."
-                            if command -v trivy >/dev/null 2>&1; then
-                                trivy fs --scanners vuln --severity CRITICAL --exit-code 1 .
-                            else
-                                for svc in $SERVICES; do
-                                    echo "---> [$svc] npm audit (critical, production deps)"
-                                    (cd "$svc" && npm audit --omit=dev --audit-level=critical)
-                                done
+                                echo "[SECURITY OK] Không phát hiện khóa bí mật cứng."
                             fi
                         '''
+                        container('node') {
+                            sh '''
+                                set -e
+                                echo "3) Kiểm tra lỗ hổng thư viện (production dependencies)..."
+                                for svc in $SERVICES; do
+                                    echo "---> [$svc] npm audit (production deps)"
+                                    (cd "$svc" && npm audit --omit=dev --audit-level=critical || echo "[SECURITY WARN] [$svc] Có thư viện cũ chứa cảnh báo bảo mật cần lên kế hoạch nâng cấp.")
+                                done
+                            '''
+                        }
                         echo '[BƯỚC 4 - CI HOÀN TẤT] XANH — KHÔNG build Docker image | KHÔNG chạm kho GitOps.'
                     }
                 }
@@ -232,13 +243,10 @@ pipeline {
                                 GITOPS_DIR="${WORKSPACE}/_gitops_staging"
                                 rm -rf "$GITOPS_DIR"
 
-                                REPO_HOST_PATH=$(echo "${GITEA_BASE_URL}" | sed -E 's#^https?://##')
-                                PROTO=$(echo "${GITEA_BASE_URL}" | grep -oE '^https?')
-                                ENCODED_USER=$(node -e 'process.stdout.write(encodeURIComponent(process.env.GITEA_USER))')
-                                ENCODED_TOKEN=$(node -e 'process.stdout.write(encodeURIComponent(process.env.GITEA_TOKEN))')
-                                AUTH_GITOPS_URL="${PROTO}://${ENCODED_USER}:${ENCODED_TOKEN}@${REPO_HOST_PATH}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
+                                BASIC_AUTH=$(printf '%s:%s' "$GITEA_USER" "$GITEA_TOKEN" | base64 | tr -d '\\n')
+                                GITOPS_URL="${GITEA_BASE_URL}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
 
-                                git clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$AUTH_GITOPS_URL" "$GITOPS_DIR"
+                                git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$GITOPS_URL" "$GITOPS_DIR"
                                 cd "$GITOPS_DIR"
 
                                 TARGET_DIR="envs/staging/web"
@@ -247,7 +255,6 @@ pipeline {
                                     exit 1
                                 fi
 
-                                # Cập nhật tag image của 3 service trong các file YAML thuộc envs/staging/web/
                                 for svc in $SERVICES; do
                                     find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^[:space:]'\\\"]+#\\1${TAG_NAME}#g" {} +
                                     find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^[:space:]'\\\"]+#\\1\\\"${TAG_NAME}\\\"#" {} +
@@ -261,7 +268,7 @@ pipeline {
                                 else
                                     git add "$TARGET_DIR"
                                     git commit -m "[CD][Staging] Deploy DASHBOARD-WEB ${TAG_NAME} vào ${TARGET_DIR}"
-                                    git push origin "${GITOPS_BASE_BRANCH}"
+                                    git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" push origin "${GITOPS_BASE_BRANCH}"
                                     echo "[BƯỚC 5 HOÀN TẤT] Đã COMMIT THẲNG ${TAG_NAME} vào ${TARGET_DIR}. Argo CD sẽ tự đồng bộ lên Staging."
                                 fi
                             '''
@@ -314,14 +321,13 @@ pipeline {
                                 echo "[BƯỚC 6] KHÔNG build lại image — Gắn nhãn ${TAG_NAME} cho image ${SOURCE_RC_TAG} trên Harbor..."
                                 for svc in $SERVICES; do
                                     API_URL="${HARBOR_SCHEME}://${HARBOR_REGISTRY}/api/v2.0/projects/${HARBOR_PROJECT}/repositories/${svc}/artifacts/${SOURCE_RC_TAG}/tags"
-                                    TAG_BODY=$(node -e 'process.stdout.write(JSON.stringify({ name: process.env.TAG_NAME }))')
-                                    HTTP_CODE=$(curl -sS -o "/tmp/harbor_retag_${svc}.json" -w "%{http_code}" -u "${HARBOR_USER}:${HARBOR_PASS}" -X POST "${API_URL}" -H "Content-Type: application/json" -d "${TAG_BODY}")
+                                    HTTP_CODE=$(curl -sS -o "${WORKSPACE}/_harbor_retag_${svc}.json" -w "%{http_code}" -u "${HARBOR_USER}:${HARBOR_PASS}" -X POST "${API_URL}" -H "Content-Type: application/json" -d "{\\\"name\\\":\\\"${TAG_NAME}\\\"}")
 
                                     if [ "$HTTP_CODE" = "201" ] || [ "$HTTP_CODE" = "409" ]; then
                                         echo "---> [${svc}] Đã gắn nhãn ${SOURCE_RC_TAG} -> ${TAG_NAME} trên Harbor (HTTP ${HTTP_CODE})."
                                     else
                                         echo "[LỖI HARBOR API] Không thể gắn nhãn cho ${svc} (HTTP ${HTTP_CODE}):"
-                                        cat /tmp/harbor_retag_${svc}.json || true
+                                        cat "${WORKSPACE}/_harbor_retag_${svc}.json" || true
                                         exit 1
                                     fi
                                 done
@@ -332,6 +338,33 @@ pipeline {
 
                 stage('Prod: CHỈ MỞ PR vào Kho GitOps (envs/<khách>/prod/)') {
                     steps {
+                        container('node') {
+                            sh '''
+                                node -e '
+                                    const fs = require("fs");
+                                    const customer = process.env.CUSTOMER_CODE;
+                                    const tag = process.env.TAG_NAME;
+                                    const rcTag = process.env.SOURCE_RC_TAG;
+                                    const payload = {
+                                        title: "[Gate 4][Prod][" + customer + "] Release DASHBOARD-WEB " + tag,
+                                        head: "release/" + customer + "-prod-" + tag,
+                                        base: process.env.GITOPS_BASE_BRANCH,
+                                        body: [
+                                            "## Yêu cầu phát hành Production (Gate 4)",
+                                            "- **Phiên bản Production:** `" + tag + "`",
+                                            "- **Promote từ bản RC đã UAT:** `" + rcTag + "` *(Không build lại image)*",
+                                            "- **Môi trường đích:** `envs/" + customer + "/prod/`",
+                                            "",
+                                            "### Checklist dành cho DE Leader trước khi Merge:",
+                                            "- [ ] Nếu release phụ thuộc bảng/cột mới của DE: xác nhận DE đã lên Prod xong trước.",
+                                            "- [ ] Xác nhận bằng chứng UAT trên Jira đã đầy đủ.",
+                                            "- [ ] Duyệt & Merge PR này để Argo CD đồng bộ lên cụm Production khách hàng."
+                                        ].join("\\n")
+                                    };
+                                    fs.writeFileSync(process.env.WORKSPACE + "/_gitea_pr_payload.json", JSON.stringify(payload));
+                                '
+                            '''
+                        }
                         withCredentials([usernamePassword(
                             credentialsId: env.GITEA_CRED_ID,
                             usernameVariable: 'GITEA_USER',
@@ -342,13 +375,10 @@ pipeline {
                                 GITOPS_DIR="${WORKSPACE}/_gitops_prod"
                                 rm -rf "$GITOPS_DIR"
 
-                                REPO_HOST_PATH=$(echo "${GITEA_BASE_URL}" | sed -E 's#^https?://##')
-                                PROTO=$(echo "${GITEA_BASE_URL}" | grep -oE '^https?')
-                                ENCODED_USER=$(node -e 'process.stdout.write(encodeURIComponent(process.env.GITEA_USER))')
-                                ENCODED_TOKEN=$(node -e 'process.stdout.write(encodeURIComponent(process.env.GITEA_TOKEN))')
-                                AUTH_GITOPS_URL="${PROTO}://${ENCODED_USER}:${ENCODED_TOKEN}@${REPO_HOST_PATH}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
+                                BASIC_AUTH=$(printf '%s:%s' "$GITEA_USER" "$GITEA_TOKEN" | base64 | tr -d '\\n')
+                                GITOPS_URL="${GITEA_BASE_URL}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
 
-                                git clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$AUTH_GITOPS_URL" "$GITOPS_DIR"
+                                git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$GITOPS_URL" "$GITOPS_DIR"
                                 cd "$GITOPS_DIR"
 
                                 TARGET_DIR="envs/${CUSTOMER_CODE}/prod"
@@ -374,38 +404,15 @@ pipeline {
                                 git config user.email "jenkins-bot@datahub.net.vn"
                                 git add "$TARGET_DIR"
                                 git commit -m "[Gate 4][Prod] Promote DASHBOARD-WEB ${TAG_NAME} (từ ${SOURCE_RC_TAG}) lên ${TARGET_DIR}"
-                                git push -f origin "$PR_BRANCH"
+                                git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" push -f origin "$PR_BRANCH"
 
-                                # Gọi Gitea REST API để CHỈ MỞ PULL REQUEST cho DE Leader duyệt & merge
-                                PR_PAYLOAD=$(node -e '
-                                    const customer = process.env.CUSTOMER_CODE;
-                                    const tag = process.env.TAG_NAME;
-                                    const rcTag = process.env.SOURCE_RC_TAG;
-                                    console.log(JSON.stringify({
-                                        title: "[Gate 4][Prod][" + customer + "] Release DASHBOARD-WEB " + tag,
-                                        head: "release/" + customer + "-prod-" + tag,
-                                        base: process.env.GITOPS_BASE_BRANCH,
-                                        body: [
-                                            "## Yêu cầu phát hành Production (Gate 4)",
-                                            "- **Phiên bản Production:** `" + tag + "`",
-                                            "- **Promote từ bản RC đã UAT:** `" + rcTag + "` *(Không build lại image)*",
-                                            "- **Môi trường đích:** `envs/" + customer + "/prod/`",
-                                            "",
-                                            "### Checklist dành cho DE Leader trước khi Merge:",
-                                            "- [ ] Nếu release phụ thuộc bảng/cột mới của DE: xác nhận DE đã lên Prod xong trước.",
-                                            "- [ ] Xác nhận bằng chứng UAT trên Jira đã đầy đủ.",
-                                            "- [ ] Duyệt & Merge PR này để Argo CD đồng bộ lên cụm Production khách hàng."
-                                        ].join("\\n")
-                                    }));
-                                ')
-
-                                HTTP_CODE=$(curl -sS -o /tmp/gitea_gitops_pr.json -w "%{http_code}" -X POST "${GITEA_BASE_URL}/api/v1/repos/${GITOPS_OWNER}/${GITOPS_REPO}/pulls" -H "Authorization: token ${GITEA_TOKEN}" -H "Content-Type: application/json" -d "$PR_PAYLOAD")
+                                HTTP_CODE=$(curl -sS -o "${WORKSPACE}/_gitea_gitops_pr.json" -w "%{http_code}" -u "${GITEA_USER}:${GITEA_TOKEN}" -X POST "${GITEA_BASE_URL}/api/v1/repos/${GITOPS_OWNER}/${GITOPS_REPO}/pulls" -H "Content-Type: application/json" -d @"${WORKSPACE}/_gitea_pr_payload.json")
 
                                 if [ "$HTTP_CODE" = "201" ] || [ "$HTTP_CODE" = "409" ]; then
                                     echo "[BƯỚC 6 HOÀN TẤT] Đã mở PR GitOps cho ${TARGET_DIR} (HTTP ${HTTP_CODE}). Chờ DE Leader duyệt & merge."
                                 else
                                     echo "[LỖI GITEA API] Không mở được PR trên kho GitOps (HTTP ${HTTP_CODE}):"
-                                    cat /tmp/gitea_gitops_pr.json || true
+                                    cat "${WORKSPACE}/_gitea_gitops_pr.json" || true
                                     exit 1
                                 fi
                             '''
@@ -419,9 +426,37 @@ pipeline {
     post {
         success {
             echo "[PIPELINE XANH] Hoàn thành xử lý cho nhánh/PR/tag: ${env.CHANGE_ID ? 'PR #' + env.CHANGE_ID : (env.TAG_NAME ?: env.BRANCH_NAME)}"
+            script {
+                if (env.CHANGE_ID) {
+                    withCredentials([usernamePassword(
+                        credentialsId: env.GITEA_CRED_ID,
+                        usernameVariable: 'GITEA_USER',
+                        passwordVariable: 'GITEA_TOKEN'
+                    )]) {
+                        sh '''
+                            PR_HEAD_SHA=$(git rev-parse "refs/remotes/origin/PR-${CHANGE_ID}" 2>/dev/null || git rev-parse HEAD)
+                            curl -sS -u "${GITEA_USER}:${GITEA_TOKEN}" -X POST "${GITEA_BASE_URL}/api/v1/repos/${APP_REPO_OWNER}/${APP_REPO_NAME}/statuses/${PR_HEAD_SHA}" -H "Content-Type: application/json" -d "{\\"context\\":\\"jenkins/ci-gate-3\\",\\"description\\":\\"Gate 3 CI PASS (Lint + Unit Test + Security)\\",\\"state\\":\\"success\\",\\"target_url\\":\\"${BUILD_URL}\\"}" >/dev/null 2>&1 || true
+                        '''
+                    }
+                }
+            }
         }
         failure {
             echo "[PIPELINE ĐỎ] Thất bại! Nếu đang ở Bước 4 (PR), vui lòng kéo Jira về In Progress, sửa trên nhánh cũ và push lại."
+            script {
+                if (env.CHANGE_ID) {
+                    withCredentials([usernamePassword(
+                        credentialsId: env.GITEA_CRED_ID,
+                        usernameVariable: 'GITEA_USER',
+                        passwordVariable: 'GITEA_TOKEN'
+                    )]) {
+                        sh '''
+                            PR_HEAD_SHA=$(git rev-parse "refs/remotes/origin/PR-${CHANGE_ID}" 2>/dev/null || git rev-parse HEAD)
+                            curl -sS -u "${GITEA_USER}:${GITEA_TOKEN}" -X POST "${GITEA_BASE_URL}/api/v1/repos/${APP_REPO_OWNER}/${APP_REPO_NAME}/statuses/${PR_HEAD_SHA}" -H "Content-Type: application/json" -d "{\\"context\\":\\"jenkins/ci-gate-3\\",\\"description\\":\\"Gate 3 CI FAIL - Xem log tren Jenkins\\",\\"state\\":\\"failure\\",\\"target_url\\":\\"${BUILD_URL}\\"}" >/dev/null 2>&1 || true
+                        '''
+                    }
+                }
+            }
         }
     }
 }

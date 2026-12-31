@@ -31,6 +31,42 @@ spec:
         limits:
           cpu: "1"
           memory: 2Gi
+    - name: kaniko-frontend
+      image: gcr.io/kaniko-project/executor:debug
+      command:
+        - /busybox/cat
+      tty: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: "1"
+          memory: 2Gi
+    - name: kaniko-backend
+      image: gcr.io/kaniko-project/executor:debug
+      command:
+        - /busybox/cat
+      tty: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+    - name: kaniko-gateway
+      image: gcr.io/kaniko-project/executor:debug
+      command:
+        - /busybox/cat
+      tty: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
 '''
         }
     }
@@ -52,9 +88,9 @@ spec:
         CUSTOMER_CODE      = 'default-customer'   // Tương ứng thư mục envs/<khách>/prod/
 
         // --- Cấu hình Harbor Registry ---
-        HARBOR_SCHEME      = 'https'
-        HARBOR_REGISTRY    = 'harbor.teleport.datahub.net.vn'
-        HARBOR_PROJECT     = 'dashboard-web'
+        HARBOR_SCHEME      = 'http'
+        HARBOR_REGISTRY    = '100.100.11.2:30002'
+        HARBOR_PROJECT     = 'web'
 
         // --- Jenkins Credentials IDs ---
         // 'gitea-admin' đã có sẵn từ OpenBao hub/jenkins trên hệ thống của bạn
@@ -196,15 +232,22 @@ spec:
             stages {
                 stage('Staging: Kiểm tra Tag RC trên main') {
                     steps {
-                        sh '''
-                            set -e
-                            git fetch origin main:refs/remotes/origin/main
-                            if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
-                                echo "[LỖI QUY TRÌNH BƯỚC 5] Tag ${TAG_NAME} KHÔNG nằm trên nhánh main!"
-                                exit 1
-                            fi
-                            echo "[OK] Tag ${TAG_NAME} hợp lệ trên nhánh main."
-                        '''
+                        withCredentials([usernamePassword(
+                            credentialsId: env.GITEA_CRED_ID,
+                            usernameVariable: 'GITEA_USER',
+                            passwordVariable: 'GITEA_TOKEN'
+                        )]) {
+                            sh '''
+                                set -e
+                                BASIC_AUTH=$(printf '%s:%s' "$GITEA_USER" "$GITEA_TOKEN" | base64 | tr -d '\\n')
+                                git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" fetch origin main:refs/remotes/origin/main
+                                if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+                                    echo "[LỖI QUY TRÌNH BƯỚC 5] Tag ${TAG_NAME} KHÔNG nằm trên nhánh main!"
+                                    exit 1
+                                fi
+                                echo "[OK] Tag ${TAG_NAME} hợp lệ trên nhánh main."
+                            '''
+                        }
                     }
                 }
 
@@ -217,64 +260,89 @@ spec:
                         )]) {
                             sh '''
                                 set -e
-                                echo "$HARBOR_PASS" | docker login "$HARBOR_REGISTRY" -u "$HARBOR_USER" --password-stdin
-                                trap 'docker logout "$HARBOR_REGISTRY" >/dev/null 2>&1 || true' EXIT
-
-                                for svc in $SERVICES; do
-                                    IMAGE_URI="${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:${TAG_NAME}"
-                                    echo "---> Building & Pushing ${IMAGE_URI}"
-                                    docker build -t "${IMAGE_URI}" "./${svc}"
-                                    docker push "${IMAGE_URI}"
-                                done
+                                HARBOR_AUTH=$(printf '%s:%s' "$HARBOR_USER" "$HARBOR_PASS" | base64 | tr -d '\\n')
+                                printf '{"auths":{"%s":{"auth":"%s"}}}' "$HARBOR_REGISTRY" "$HARBOR_AUTH" > "${WORKSPACE}/_kaniko_config.json"
                             '''
+                        }
+                        script {
+                            try {
+                                def buildTargets = [
+                                    ['frontend', 'kaniko-frontend'],
+                                    ['backend', 'kaniko-backend'],
+                                    ['api_gateway', 'kaniko-gateway']
+                                ]
+                                for (int i = 0; i < buildTargets.size(); i++) {
+                                    def svc = buildTargets[i][0]
+                                    def containerName = buildTargets[i][1]
+                                    container(containerName) {
+                                        withEnv(["TARGET_SVC=${svc}"]) {
+                                            sh '''
+                                                export PATH="/busybox:$PATH"
+                                                set -e
+                                                mkdir -p /kaniko/.docker
+                                                cp "${WORKSPACE}/_kaniko_config.json" /kaniko/.docker/config.json
+                                                EXTRA_FLAGS="--skip-tls-verify"
+                                                if [ "$HARBOR_SCHEME" = "http" ]; then
+                                                    EXTRA_FLAGS="--insecure --skip-tls-verify"
+                                                fi
+                                                IMAGE_URI="${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${TARGET_SVC}:${TAG_NAME}"
+                                                echo "---> [Kaniko] Building & Pushing ${IMAGE_URI}"
+                                                /kaniko/executor --context="${WORKSPACE}/${TARGET_SVC}" --dockerfile="${WORKSPACE}/${TARGET_SVC}/Dockerfile" --destination="${IMAGE_URI}" ${EXTRA_FLAGS}
+                                            '''
+                                        }
+                                    }
+                                }
+                            } finally {
+                                sh 'rm -f "${WORKSPACE}/_kaniko_config.json" || true'
+                            }
                         }
                     }
                 }
 
-                stage('Staging: COMMIT THẲNG vào Kho GitOps (envs/staging/web/)') {
-                    steps {
-                        withCredentials([usernamePassword(
-                            credentialsId: env.GITEA_CRED_ID,
-                            usernameVariable: 'GITEA_USER',
-                            passwordVariable: 'GITEA_TOKEN'
-                        )]) {
-                            sh '''
-                                set -e
-                                GITOPS_DIR="${WORKSPACE}/_gitops_staging"
-                                rm -rf "$GITOPS_DIR"
+                // stage('Staging: COMMIT THẲNG vào Kho GitOps (envs/staging/web/)') {
+                //     steps {
+                //         withCredentials([usernamePassword(
+                //             credentialsId: env.GITEA_CRED_ID,
+                //             usernameVariable: 'GITEA_USER',
+                //             passwordVariable: 'GITEA_TOKEN'
+                //         )]) {
+                //             sh '''
+                //                 set -e
+                //                 GITOPS_DIR="${WORKSPACE}/_gitops_staging"
+                //                 rm -rf "$GITOPS_DIR"
 
-                                BASIC_AUTH=$(printf '%s:%s' "$GITEA_USER" "$GITEA_TOKEN" | base64 | tr -d '\\n')
-                                GITOPS_URL="${GITEA_BASE_URL}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
+                //                 BASIC_AUTH=$(printf '%s:%s' "$GITEA_USER" "$GITEA_TOKEN" | base64 | tr -d '\\n')
+                //                 GITOPS_URL="${GITEA_BASE_URL}/${GITOPS_OWNER}/${GITOPS_REPO}.git"
 
-                                git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$GITOPS_URL" "$GITOPS_DIR"
-                                cd "$GITOPS_DIR"
+                //                 git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" clone --branch "${GITOPS_BASE_BRANCH}" --single-branch "$GITOPS_URL" "$GITOPS_DIR"
+                //                 cd "$GITOPS_DIR"
 
-                                TARGET_DIR="envs/staging/web"
-                                if [ ! -d "$TARGET_DIR" ]; then
-                                    echo "[LỖI] Không tìm thấy thư mục ${TARGET_DIR} trong kho GitOps ${GITOPS_REPO}!"
-                                    exit 1
-                                fi
+                //                 TARGET_DIR="envs/staging/web"
+                //                 if [ ! -d "$TARGET_DIR" ]; then
+                //                     echo "[LỖI] Không tìm thấy thư mục ${TARGET_DIR} trong kho GitOps ${GITOPS_REPO}!"
+                //                     exit 1
+                //                 fi
 
-                                for svc in $SERVICES; do
-                                    find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^[:space:]'\\\"]+#\\1${TAG_NAME}#g" {} +
-                                    find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^[:space:]'\\\"]+#\\1\\\"${TAG_NAME}\\\"#" {} +
-                                done
+                //                 for svc in $SERVICES; do
+                //                     find "$TARGET_DIR" -type f \\( -name "*.yaml" -o -name "*.yml" \\) -exec sed -i -E "s#(${HARBOR_REGISTRY}/${HARBOR_PROJECT}/${svc}:)[^[:space:]'\\\"]+#\\1${TAG_NAME}#g" {} +
+                //                     find "$TARGET_DIR" -type f -name "kustomization.y*ml" -exec sed -i -E "/${svc}/,/newTag:/ s#(newTag:[[:space:]]*)[^[:space:]'\\\"]+#\\1\\\"${TAG_NAME}\\\"#" {} +
+                //                 done
 
-                                git config user.name "Jenkins CI/CD Bot"
-                                git config user.email "jenkins-bot@datahub.net.vn"
+                //                 git config user.name "Jenkins CI/CD Bot"
+                //                 git config user.email "jenkins-bot@datahub.net.vn"
 
-                                if git diff --quiet; then
-                                    echo "[THÔNG BÁO] envs/staging/web/ đã ở sẵn phiên bản ${TAG_NAME}, không cần commit mới."
-                                else
-                                    git add "$TARGET_DIR"
-                                    git commit -m "[CD][Staging] Deploy DASHBOARD-WEB ${TAG_NAME} vào ${TARGET_DIR}"
-                                    git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" push origin "${GITOPS_BASE_BRANCH}"
-                                    echo "[BƯỚC 5 HOÀN TẤT] Đã COMMIT THẲNG ${TAG_NAME} vào ${TARGET_DIR}. Argo CD sẽ tự đồng bộ lên Staging."
-                                fi
-                            '''
-                        }
-                    }
-                }
+                //                 if git diff --quiet; then
+                //                     echo "[THÔNG BÁO] envs/staging/web/ đã ở sẵn phiên bản ${TAG_NAME}, không cần commit mới."
+                //                 else
+                //                     git add "$TARGET_DIR"
+                //                     git commit -m "[CD][Staging] Deploy DASHBOARD-WEB ${TAG_NAME} vào ${TARGET_DIR}"
+                //                     git -c http.extraHeader="Authorization: Basic ${BASIC_AUTH}" push origin "${GITOPS_BASE_BRANCH}"
+                //                     echo "[BƯỚC 5 HOÀN TẤT] Đã COMMIT THẲNG ${TAG_NAME} vào ${TARGET_DIR}. Argo CD sẽ tự đồng bộ lên Staging."
+                //                 fi
+                //             '''
+                //         }
+                //     }
+                // }
             }
         }
 
